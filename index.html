@@ -178,6 +178,32 @@ table.money small{display:block;color:var(--muted);font-size:12px}
 .c3-row>span{color:var(--muted)}
 .c3-chips{flex-wrap:nowrap}
 .c3-chips button{display:flex;align-items:center}
+/* fuel */
+.kpi3{grid-template-columns:repeat(3,1fr)}
+.kpi3 b{font-size:18px}
+@media (max-width:420px){.kpi3 b{font-size:16px}.kpi3 div{padding:9px 9px}.kpi3 small{font-size:11px}}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 6px}
+.fchart{position:relative;height:170px;padding-bottom:30px}
+.fplot{position:absolute;left:0;right:0;top:0;bottom:30px;border-bottom:1px solid var(--line)}
+.favg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted);opacity:.8;pointer-events:none}
+.flegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:4px}
+.flegend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.ldash{width:18px;border-top:1.5px dashed var(--muted)}
+.lhatch{width:11px;height:11px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fcols{position:absolute;inset:0;display:flex}
+.fcol{flex:1;min-width:0;position:relative;background:transparent;padding:0;border-radius:6px;color:var(--muted)}
+.fcol:active{transform:none}
+.fcol i{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;width:min(16px,62%);border-radius:4px 4px 0 0;background:var(--accent);min-height:2px}
+.fcol.low i{background:repeating-linear-gradient(135deg,var(--accent) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fcol.on{background:var(--soft)}
+.fcol.on i{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--accent)}
+.fcol .m{position:absolute;left:0;right:0;bottom:12px;font-size:10.5px;font-weight:500;text-align:center}
+.fcol .y{position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;opacity:.8}
+.fcol .v{position:absolute;left:-10px;right:-10px;font-size:10.5px;font-weight:600;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+.fcol .v,.fcol .y{z-index:2}
+.fdet{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;margin-top:8px;min-height:38px}
+.fdet b{font-variant-numeric:tabular-nums}
+table.money td.c{text-align:right;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:8px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 40px}
 .toast{visibility:hidden;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;transition:transform .25s;z-index:9}
 .toast.show{visibility:visible;transform:translateX(-50%) translateY(0)}
@@ -279,6 +305,18 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     <ul class="log" id="logList"></ul>
   </section>
 
+  <section class="card" id="fuel" hidden>
+    <h2>Пальне і пробіг</h2>
+    <div class="kpi kpi3" id="fuelKpi"></div>
+    <div class="fhead"><b>Пробіг по місяцях</b><span class="small muted">оцінка за чеками, милі</span></div>
+    <div class="fchart" id="fuelChart"></div>
+    <div class="flegend" id="fuelLegend"></div>
+    <div class="fdet" id="fuelDet" aria-live="polite"></div>
+    <p class="small muted" id="fuelNote"></p>
+    <details class="fold"><summary>Між показами одометра</summary><div id="fuelSeg"></div></details>
+    <details class="fold"><summary id="fuelListSum">Усі чеки</summary><div id="fuelList"></div></details>
+  </section>
+
   <section class="card" id="money" hidden>
     <h2>Витрати на авто</h2>
     <div class="kpi" id="moneyKpi"></div>
@@ -342,7 +380,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
 
   /* ---------- odometer ---------- */
   function odoPoints(){
-    var pts = D.odometer.map(function(o){ return {mi:o.mi, date:o.date, src:"data"}; });
+    var pts = D.odometer.map(function(o){ return {mi:o.mi, date:o.date, src:"data", approx:!!o.approx, note:o.note}; });
     D.log.forEach(function(e){ if (e.mi && e.date && !e.approx) pts.push({mi:e.mi, date:e.date, src:"log"}); });
     var loc = store.get("elantra.odo", null);
     if (loc && loc.mi) pts.push({mi:loc.mi, date:loc.date, src:"local"});
@@ -356,8 +394,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     var pts = odoPoints();
     return pts.reduce(function(a, b){ return b.mi > a.mi ? b : a; }, pts[0]);
   }
+  function exactPoints(){ // тільки точні покази (акти СТО, документи) — без округлених «зі слів»
+    return odoPoints().filter(function(p){ return !p.approx; }).sort(function(a, b){ return pd(a.date) - pd(b.date); });
+  }
   function avgPerMonth(){
-    var pts = odoPoints().slice().sort(function(a, b){ return pd(a.date) - pd(b.date); });
+    var pts = exactPoints();
     if (pts.length < 2) return D.avgMiPerMonth || null;
     var a = pts[0], b = pts[pts.length-1];
     var span = months(pd(a.date), pd(b.date));
@@ -533,7 +574,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     // odometer card
     $("odoNum").innerHTML = N(cur.mi)+" <span>миль</span>";
     $("odoKm").textContent = "≈ "+N(cur.mi * KM)+" км";
-    $("odoMeta").textContent = "станом на "+ua(pd(cur.date))+" · "+(avg ? "≈ "+N(avg)+" миль/міс. ("+N(avg*KM)+" км)" : "середній пробіг за місяць з'явиться після 2-го запису");
+    $("odoMeta").textContent = "станом на "+ua(pd(cur.date))+(cur.approx && cur.note ? " ("+cur.note+")" : "")+" · "+(avg ? "≈ "+N(avg)+" миль/міс. ("+N(avg*KM)+" км)" : "середній пробіг за місяць з'явиться після 2-го запису");
     var lh = "";
     if (cur.src === "local"){
       lh = '<div class="notice">Цей пробіг введено тільки на цьому пристрої (в журналі — '+N(dm.mi)+' миль). Щоб зберегти назавжди — надішли мені повідомлення нижче. <button type="button" class="ghost" id="odoReset" style="margin-top:6px;padding:5px 10px">Скинути</button></div>';
@@ -750,6 +791,164 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
       '<div><b>'+N(svcSum)+' грн</b><small>обслуговування ('+svc.length+' зап.)</small></div>';
   }
 
+  /* ---------- fuel ---------- */
+  var MS = ["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"];
+  var MF = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+  function dec(x, n){ return x.toFixed(n == null ? 1 : n).replace(".", ","); }
+  function plChek(n){ var a = n % 10, b = n % 100; return n+" "+(a === 1 && b !== 11 ? "чек" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "чеки" : "чеків"); }
+  function netName(n){ return n === "WOG" ? "WOG" : "інша мережа"; }
+  function fuelRows(){
+    var F = D.fuel || [];
+    // ціна за літр з чеків, де літри відомі (бонуси додаю назад — це теж оплата пального)
+    var P = F.filter(function(f){ return f.l; }).map(function(f){ return {t: pd(f.date).getTime(), p: (f.uah + (f.bonus || 0)) / f.l}; })
+      .sort(function(a, b){ return a.t - b.t; });
+    function priceAt(t){
+      if (!P.length) return null;
+      if (t <= P[0].t) return P[0].p;
+      if (t >= P[P.length-1].t) return P[P.length-1].p;
+      for (var i = 1; i < P.length; i++) if (t <= P[i].t){
+        var a = P[i-1], b = P[i];
+        return b.t === a.t ? b.p : a.p + (b.p - a.p) * (t - a.t) / (b.t - a.t);
+      }
+      return P[P.length-1].p;
+    }
+    return F.map(function(f){
+      var d = pd(f.date), p = f.l ? null : priceAt(d.getTime());
+      return {f: f, d: d, uah: f.uah, l: f.l || (p ? f.uah / p : 0), est: !f.l};
+    }).sort(function(a, b){ return a.d - b.d; });
+  }
+  function litersIn(R, a, b){ var s = 0; R.forEach(function(r){ if (r.d > a && r.d <= b) s += r.l; }); return s; }
+  function fuelStats(){
+    var R = fuelRows();
+    if (!R.length) return null;
+    var ex = exactPoints().filter(function(p){ return p.src !== "local"; });
+    var st = {R: R, L: 0, uah: 0, K: null, l100: null, segs: [], from: null, to: null};
+    R.forEach(function(r){ st.L += r.l; st.uah += r.uah; });
+    // загальна витрата: між першим і останнім точним показом одометра
+    if (ex.length >= 2){
+      var a = ex[0], b = ex[ex.length-1], da = pd(a.date), db = pd(b.date), L = litersIn(R, da, db);
+      if (db - da >= 60 * 864e5 && L > 0 && b.mi > a.mi){
+        st.K = (b.mi - a.mi) * KM / L; st.l100 = 100 / st.K; st.from = a; st.to = b;
+      }
+    }
+    // відрізки між показами (не коротші 45 днів); перший — від приблизного пробігу при купівлі
+    var anchors = [], ap = null;
+    if (ex.length){
+      D.log.forEach(function(e){
+        var d = pd(e.date);
+        if (e.approx && e.mi && d <= R[0].d && d < pd(ex[0].date) && (!ap || d > pd(ap.date))) ap = e;
+      });
+      if (ap) anchors.push({d: pd(ap.date), mi: ap.mi, approx: true});
+      ex.forEach(function(p){ anchors.push({d: pd(p.date), mi: p.mi}); });
+    }
+    if (anchors.length >= 2){
+      var MIN = 45 * 864e5, s = anchors[0], segs = [];
+      for (var i = 1; i < anchors.length; i++) if (anchors[i].d - s.d >= MIN){ segs.push({a: s, b: anchors[i]}); s = anchors[i]; }
+      var last = anchors[anchors.length-1];
+      if (s !== last){ if (segs.length) segs[segs.length-1].b = last; else segs.push({a: anchors[0], b: last}); }
+      st.segs = segs.map(function(g){
+        var mi = g.b.mi - g.a.mi, L = litersIn(R, g.a.d, g.b.d), mo = months(g.a.d, g.b.d);
+        return {a: g.a, b: g.b, mi: mi, perMo: mo > 0 ? mi / mo : 0, L: L, l100: mi > 0 && L > 0 ? L / (mi * KM) * 100 : null};
+      });
+    }
+    // по місяцях
+    var m0 = new Date(R[0].d.getFullYear(), R[0].d.getMonth(), 1, 12), M = [];
+    for (var m = new Date(m0); m <= TODAY; m = new Date(m.getFullYear(), m.getMonth() + 1, 1, 12)){
+      var row = {y: m.getFullYear(), m: m.getMonth(), L: 0, uah: 0, n: 0};
+      R.forEach(function(r){ if (r.d.getFullYear() === row.y && r.d.getMonth() === row.m){ row.L += r.l; row.uah += r.uah; row.n++; } });
+      row.mi = st.K ? row.L * st.K / KM : null;
+      row.cur = row.y === TODAY.getFullYear() && row.m === TODAY.getMonth();
+      M.push(row);
+    }
+    st.months = M;
+    st.span = months(R[0].d, TODAY);
+    return st;
+  }
+  function renderFuel(){
+    var st = fuelStats();
+    if (!st) return;
+    $("fuel").hidden = false;
+    var avg = avgPerMonth(), M = st.months, R = st.R;
+    var perMoUah = st.span > 0.9 ? st.uah / st.span : null;
+    $("fuelKpi").innerHTML =
+      '<div><b>'+(avg ? "≈ "+N(avg) : "—")+'</b><small>миль/міс. в середньому</small></div>'+
+      '<div><b>'+(st.l100 ? "≈ "+dec(st.l100) : "—")+'</b><small>л/100 км за чеками</small></div>'+
+      '<div><b>'+(perMoUah ? "≈ "+N(Math.round(perMoUah / 50) * 50) : N(st.uah))+'</b><small>'+(perMoUah ? "грн/міс. на пальне" : "грн на пальне")+'</small></div>';
+
+    // графік
+    if (st.K){
+      var H = 140, max = 0;
+      M.forEach(function(r){ max = Math.max(max, r.mi); });
+      if (avg) max = Math.max(max, avg);
+      max *= 1.15;
+      var top = M.reduce(function(a, r, i){ return r.mi > M[a].mi ? i : a; }, 0);
+      var cols = M.map(function(r, i){
+        var h = Math.max(2, r.mi / max * H), low = r.n <= 1 && !r.cur;
+        var yl = (i === 0 || r.m === 0) ? '<span class="y">'+r.y+'</span>' : "";
+        var v = i === top ? '<span class="v" style="bottom:'+(30 + h + 3)+'px">'+N(r.mi)+'</span>' : "";
+        return '<button type="button" class="fcol'+(low ? " low" : "")+'" data-i="'+i+'" aria-label="'+MF[r.m]+" "+r.y+": ≈ "+N(r.mi)+' миль">'+
+          '<i style="height:'+h.toFixed(1)+'px"></i>'+v+'<span class="m">'+MS[r.m]+'</span>'+yl+'</button>';
+      }).join("");
+      var avgLine = avg ? '<div class="favg" style="bottom:'+(30 + avg / max * H).toFixed(1)+'px"></div>' : "";
+      $("fuelChart").innerHTML = '<div class="fplot"></div><div class="fcols">'+cols+'</div>'+avgLine;
+      $("fuelLegend").innerHTML = (avg ? '<span><i class="ldash"></i>середнє ≈ '+N(avg)+' миль/міс. ('+N(avg * KM)+' км)</span>' : '')+
+        (M.some(function(r){ return r.n <= 1 && !r.cur; }) ? '<span><i class="lhatch"></i>0–1 чек — мабуть, була готівка</span>' : '');
+      var btns = $("fuelChart").querySelectorAll(".fcol");
+      var pick = function(i){
+        Array.prototype.forEach.call(btns, function(b, k){ b.classList.toggle("on", k === i); });
+        var r = M[i], extra = [];
+        if (r.cur) extra.push("місяць ще триває");
+        else if (r.n <= 1) extra.push("мало чеків — мабуть, частину платив готівкою");
+        $("fuelDet").innerHTML = "<b>"+MF[r.m]+" "+r.y+"</b> · ≈ <b>"+N(r.mi)+"</b> миль ("+N(r.mi * KM)+" км) · "+N(r.L)+" л · "+N(r.uah)+" грн · "+plChek(r.n)+
+          (extra.length ? '<br><span class="muted">'+extra.join(" · ")+"</span>" : "");
+      };
+      Array.prototype.forEach.call(btns, function(b){
+        var i = +b.dataset.i;
+        b.addEventListener("click", function(){ pick(i); });
+        b.addEventListener("mouseenter", function(){ pick(i); });
+        b.addEventListener("focus", function(){ pick(i); });
+      });
+      // за замовчуванням — останній повний місяць
+      var def = M.length - 1;
+      if (M[def].cur && def > 0) def--;
+      pick(def);
+      $("fuelNote").innerHTML =
+        "Середній пробіг — за точними показами з актів СТО ("+ua(pd(st.from.date))+" → "+ua(pd(st.to.date))+"); готівка на нього не впливає. "+
+        "Пробіг по місяцях — оцінка: літри з чеків × "+dec(st.K)+" км на літр (так виходить між цими показами). "+
+        "Літри в чеках іншої мережі оцінені за ціною А-95 з найближчих чеків WOG.";
+    } else {
+      $("fuelChart").hidden = true; $("fuelDet").hidden = true;
+      $("fuelNote").textContent = "Для оцінки пробігу по місяцях потрібні два точні покази одометра з різницею від 2 місяців.";
+    }
+
+    // відрізки
+    $("fuelSeg").innerHTML = st.segs.length ? '<table class="money">'+st.segs.map(function(g){
+      return "<tr><td>"+ua(g.a.d)+" → "+ua(g.b.d)+"<small>"+(g.a.approx ? "≈ " : "")+N(g.a.mi)+" → "+N(g.b.mi)+" миль"+(g.a.approx ? " · пробіг при купівлі приблизний" : "")+"</small></td>"+
+        "<td>"+N(g.mi)+" миль<small>≈ "+N(g.perMo)+"/міс."+(g.l100 ? " · "+dec(g.l100)+" л/100 км" : "")+"</small></td></tr>";
+    }).join("")+'</table><p class="small muted">Витрата на коротких відрізках «гуляє»: важливо, скільки пального було в баку на початку і в кінці, плюс невідома готівка.</p>' : '<p class="small muted">Поки що замало показів одометра.</p>';
+
+    // список чеків
+    $("fuelListSum").textContent = "Усі чеки ("+R.length+")";
+    var byY = {};
+    R.forEach(function(r){ var y = r.d.getFullYear(); byY[y] = byY[y] || {L: 0, uah: 0, n: 0}; byY[y].L += r.l; byY[y].uah += r.uah; byY[y].n++; });
+    var rows = R.slice().reverse().map(function(r){
+      var sub = [netName(r.f.net)];
+      if (r.f.note) sub.push(r.f.note);
+      if (r.f.bonus) sub.push("+ "+N(r.f.bonus)+" грн бонусами");
+      if (r.f.dApprox) sub.push("дата приблизна: "+r.f.dApprox);
+      return "<tr><td>"+(r.f.dApprox ? "≈ " : "")+ua(r.d)+"<small>"+esc(sub.join(" · "))+"</small></td>"+
+        '<td class="c">'+(r.est ? "≈ " : "")+dec(r.l)+" л</td><td>"+N(r.uah)+" грн</td></tr>";
+    }).join("");
+    Object.keys(byY).sort().forEach(function(y){
+      rows += '<tr class="tot"><td>За '+y+' рік <small>'+plChek(byY[y].n)+'</small></td><td class="c">≈ '+N(byY[y].L)+' л</td><td>'+N(byY[y].uah)+" грн</td></tr>";
+    });
+    rows += '<tr class="tot"><td>Усього</td><td class="c">≈ '+N(st.L)+' л</td><td>'+N(st.uah)+" грн</td></tr>";
+    $("fuelList").innerHTML = '<table class="money">'+rows+'</table><p class="small muted">«≈ л» — літрів у чеку немає, оцінено за ціною. Готівкових заправок тут немає.</p>';
+
+    // плитка у «Витрати на авто»
+    if (!$("money").hidden) $("moneyKpi").innerHTML += '<div><b>'+N(st.uah)+' грн</b><small>пальне (чеки, '+R.length+' шт.)</small></div>';
+  }
+
   /* ---------- report composer ---------- */
   function buildReport(){
     var groups = {};
@@ -847,6 +1046,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   render();
   renderPending();
   renderMoney();
+  renderFuel();
   buildReport();
 })();
 </script>
