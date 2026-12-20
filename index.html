@@ -30,8 +30,14 @@ a{color:var(--accent)}
 .wrap{max-width:780px;margin:0 auto;padding:0 14px}
 /* hero */
 .hero{color:#fff;background:var(--brand)}
-.hero-img{display:block;width:100%;max-width:780px;margin:0 auto;aspect-ratio:1400/672;object-fit:cover;background:#1b2b44}
-@media (min-width:781px){.hero-img{border-radius:0 0 16px 16px}}
+.gallery{position:relative;max-width:780px;margin:0 auto;background:#1b2b44}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;height:min(75vw,520px)}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always;user-select:none;-webkit-user-drag:none}
+.dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots button{pointer-events:auto;width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.35);transition:width .25s}
+.dots button.on{background:#fff;width:22px}
+@media (min-width:781px){.gallery,.track{border-radius:0 0 16px 16px}}
 .hero .wrap{padding-top:14px;padding-bottom:18px}
 .hero h1{margin:0;font-size:26px;letter-spacing:-.01em}
 .hero .sub{opacity:.92;margin-top:2px;font-size:14px}
@@ -161,7 +167,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
 <body>
 
 <header class="hero" id="hero">
-  <img class="hero-img" id="heroImg" alt="Hyundai Elantra 2018, вид збоку" hidden>
+  <div class="gallery" id="gallery" hidden>
+    <div class="track" id="gTrack"></div>
+    <div class="dots" id="gDots"></div>
+  </div>
   <div class="wrap">
     <h1 id="carTitle">Hyundai Elantra</h1>
     <div class="sub" id="carSub"></div>
@@ -645,6 +654,34 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     }).join("");
   }
 
+  /* ---------- photo gallery: swipe + auto-advance ---------- */
+  function renderGallery(P){
+    if (!P.length) return;
+    $("gallery").hidden = false;
+    var track = $("gTrack");
+    track.innerHTML = P.map(function(src, i){
+      return '<img src="'+esc(src)+'" alt="Hyundai Elantra 2018, фото '+(i+1)+'"'+(i ? ' loading="lazy"' : '')+' draggable="false">';
+    }).join("");
+    if (P.length < 2) return;
+    $("gDots").innerHTML = P.map(function(_, i){ return '<button type="button" aria-label="Фото '+(i+1)+'"></button>'; }).join("");
+    var dots = $("gDots").children, idx = 0, touched = 0;
+    function mark(i){ for (var k = 0; k < dots.length; k++) dots[k].classList.toggle("on", k === i); }
+    function go(i){ idx = (i + P.length) % P.length; track.scrollTo({left: idx * track.clientWidth, behavior: "smooth"}); mark(idx); }
+    function hold(){ touched = Date.now(); }
+    track.addEventListener("scroll", function(){
+      var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      if (i !== idx){ idx = i; mark(i); }
+    }, {passive: true});
+    ["touchstart", "pointerdown", "wheel"].forEach(function(ev){ track.addEventListener(ev, hold, {passive: true}); });
+    Array.prototype.forEach.call(dots, function(b, i){ b.onclick = function(){ hold(); go(i); }; });
+    mark(0);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) setInterval(function(){
+      if (document.hidden || Date.now() - touched < 8000) return; // пауза 8 с після свайпу
+      go(idx + 1);
+    }, 4000);
+  }
+
   /* ---------- pending + money ---------- */
   function renderPending(){
     var P = D.pending || [];
@@ -727,7 +764,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   /* ---------- static parts ---------- */
   function renderStatic(){
     var c = D.car;
-    if (c.photo){ $("heroImg").src = c.photo; $("heroImg").hidden = false; }
+    renderGallery(c.photos || (c.photo ? [c.photo] : []));
     $("carTitle").textContent = c.title;
     $("carSub").textContent = c.subtitle;
     $("carTags").innerHTML = [c.trim, c.origin].filter(Boolean).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join("");

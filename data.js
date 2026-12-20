@@ -23,7 +23,7 @@ window.CAR_DATA = {
     origin: "Copart, NJ – Glassboro East · лот 58698515 · продано 26.06.2025 · пробіг при купівлі ≈ 89 000 миль",
     inServiceDate: "2018-01-01",
     inServiceNote: "Дата початку експлуатації орієнтовна — точну можна взяти з VIN/Carfax.",
-    photo: "assets/elantra.jpg"
+    photos: ["assets/elantra-1.jpg", "assets/elantra-2.jpg", "assets/elantra-3.jpg", "assets/elantra-4.jpg", "assets/elantra-5.jpg"]
   },
 
   defaultRegime: "severe",
@@ -114,10 +114,7 @@ window.CAR_DATA = {
   ],
 
   // Документи, які ще треба уточнити (дата/пробіг/сторона)
-  pending: [
-    "Ремонт Intertrade: «Стабілізатор 3 200 грн» — це сама штанга чи стійка? «Колеса 2 шт.» — це літні шини?",
-    "Рукописний чек Intertrade (4 760 грн): яку стійку стабілізатора замінили — ліву чи праву? Ця сума входить у 848 $ за ремонт чи оплачувалась окремо?"
-  ],
+  pending: [],
 
   purchase: {
     vin: "5NPD84LF4JH384936",
