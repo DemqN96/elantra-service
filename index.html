@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elantra 2018 — сервіс-трекер</title>
+<meta name="description" content="Що, коли і на якому пробігу міняти в Hyundai Elantra 2018 2.0 AT">
+<meta name="theme-color" content="#0b2545">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EH%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --soft:#f9fafb;
+  --brand:#0b2545; --brand2:#13315c; --accent:#2563eb;
+  --red:#dc2626; --red-bg:#fef2f2; --amber:#d97706; --amber-bg:#fffbeb;
+  --green:#16a34a; --green-bg:#f0fdf4; --gray:#6b7280; --gray-bg:#f3f4f6;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1020; --card:#131a2b; --ink:#e5e7eb; --muted:#9ca3af; --line:#243049; --soft:#0f1626;
+    --red-bg:#2a1214; --amber-bg:#2a1f0d; --green-bg:#0f2418; --gray-bg:#1b2437;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:780px;margin:0 auto;padding:0 14px}
+/* hero */
+.hero{color:#fff;background:var(--brand)}
+.hero-img{display:block;width:100%;max-width:780px;margin:0 auto;aspect-ratio:1400/672;object-fit:cover;background:#1b2b44}
+@media (min-width:781px){.hero-img{border-radius:0 0 16px 16px}}
+.hero .wrap{padding-top:14px;padding-bottom:18px}
+.hero h1{margin:0;font-size:26px;letter-spacing:-.01em}
+.hero .sub{opacity:.92;margin-top:2px;font-size:14px}
+.hero .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hero .tag{background:rgba(255,255,255,.16);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.25);padding:3px 9px;border-radius:99px;font-size:12px}
+/* cards */
+section{margin:14px 0}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:16px}
+h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:15px;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+/* odometer */
+.odo-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.odo-num{font-size:32px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.odo-num span{font-size:16px;font-weight:600;color:var(--muted)}
+.odo-km{color:var(--muted);font-variant-numeric:tabular-nums}
+.odo-form{display:flex;gap:8px;margin-top:12px}
+.odo-form input{flex:1;min-width:0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--brand2);color:#fff;font-weight:600;white-space:nowrap}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:active{transform:translateY(1px)}
+.hint{margin-top:6px;font-size:13px;color:var(--muted)}
+.notice{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--amber-bg);font-size:13px}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;margin-top:14px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:8px 6px;font-size:13px;border-radius:8px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sum button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-weight:500;box-shadow:var(--shadow)}
+.sum b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sum small{font-size:11.5px;color:var(--muted)}
+.sum .r b{color:var(--red)} .sum .a b{color:var(--amber)} .sum .g b{color:var(--gray)} .sum .ok b{color:var(--green)}
+.sum button.on{outline:2px solid var(--accent)}
+/* next list */
+.next{list-style:none;margin:0;padding:0}
+.next li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.next li:first-child{border-top:0}
+.next .nm{flex:1;min-width:0}
+.next .nm div{font-weight:600}
+.next .nm small{color:var(--muted);display:block}
+.nhead{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 2px}
+.nhead:first-child{margin-top:0}
+.nhead small{background:var(--gray-bg);border-radius:99px;padding:1px 7px;margin-left:4px;font-size:11px}
+.morebtn{margin:4px 0 2px;padding:6px 12px;font-size:13px}
+/* pills */
+.pill{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;text-transform:none}
+.st-overdue .pill,.pill.st-overdue{background:var(--red-bg);color:var(--red)}
+.st-check .pill,.pill.st-check{background:var(--amber-bg);color:var(--amber)}
+.st-soon .pill,.pill.st-soon{background:var(--amber-bg);color:var(--amber)}
+.st-ok .pill,.pill.st-ok{background:var(--green-bg);color:var(--green)}
+.st-unknown .pill,.pill.st-unknown{background:var(--gray-bg);color:var(--gray)}
+.st-na .pill,.pill.st-na{background:var(--gray-bg);color:var(--gray)}
+/* groups */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500}
+.chips button.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.group h2{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.group h2 small{font-weight:500;color:var(--muted);font-size:12.5px}
+details.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gray);border-radius:12px;margin:8px 0;box-shadow:var(--shadow)}
+details.item.st-overdue{border-left-color:var(--red)}
+details.item.st-check,details.item.st-soon{border-left-color:var(--amber)}
+details.item.st-ok{border-left-color:var(--green)}
+details.item.flash{animation:flash 1.4s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
+details.item>summary{list-style:none;cursor:pointer;padding:12px 14px}
+details.item>summary::-webkit-details-marker{display:none}
+.row1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.row1 h3{font-size:15px;line-height:1.3}
+.bar{height:6px;background:var(--gray-bg);border-radius:99px;margin:9px 0 7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--gray)}
+.st-overdue .bar i{background:var(--red)} .st-check .bar i,.st-soon .bar i{background:var(--amber)} .st-ok .bar i{background:var(--green)}
+.rem{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.meta{color:var(--muted);font-size:12.5px;margin-top:3px}
+.flag{display:inline-block;font-size:11px;font-weight:600;color:var(--amber);border:1px dashed var(--amber);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.body{padding:0 14px 14px;border-top:1px dashed var(--line);font-size:14px}
+.body dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0}
+.body dt{color:var(--muted);font-size:13px}
+.body dd{margin:0}
+.body p{margin:8px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.tipbox{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.more{float:right;color:var(--muted);font-size:12px;margin-top:2px}
+details[open] .more{transform:rotate(180deg)}
+/* report */
+.items-pick{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--soft)}
+.items-pick .g{font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.items-pick label{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.items-pick input{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{margin-top:10px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+pre.msg{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;margin:10px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+/* history */
+.log{list-style:none;margin:0;padding:0}
+.log li{border-left:2px solid var(--line);padding:0 0 14px 14px;position:relative}
+.log li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--brand2)}
+.log .when{font-size:12.5px;color:var(--muted)}
+.log .t{font-weight:650}
+/* reference */
+table.spec{width:100%;border-collapse:collapse;font-size:14px}
+table.spec td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+table.spec td:first-child{color:var(--muted);width:38%;padding-right:10px}
+table.spec tr:first-child td{border-top:0}
+.issues li{margin:6px 0}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 40px}
+.toast{visibility:hidden;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;transition:transform .25s;z-index:9}
+.toast.show{visibility:visible;transform:translateX(-50%) translateY(0)}
+@media (max-width:420px){.sum small{font-size:10.5px}.odo-num{font-size:28px}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <img class="hero-img" id="heroImg" alt="Hyundai Elantra 2018, вид збоку" hidden>
+  <div class="wrap">
+    <h1 id="carTitle">Hyundai Elantra</h1>
+    <div class="sub" id="carSub"></div>
+    <div class="tags" id="carTags"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card" id="odoCard">
+    <div class="muted small">Поточний пробіг</div>
+    <div class="odo-num" id="odoNum">—</div>
+    <div class="odo-km" id="odoKm"></div>
+    <div class="small muted" id="odoMeta" style="margin-top:4px"></div>
+    <form class="odo-form" id="odoForm" autocomplete="off">
+      <input id="odoInput" type="number" inputmode="numeric" min="0" step="1" placeholder="Новий пробіг, милі">
+      <button type="submit">Порахувати</button>
+    </form>
+    <div class="hint" id="odoHint">Введи пробіг з одометра (милі) — ресурс перерахується одразу.</div>
+    <div id="odoLocal"></div>
+    <div class="seg" role="tablist" aria-label="Умови експлуатації">
+      <button type="button" data-regime="severe">Важкі умови (Україна)</button>
+      <button type="button" data-regime="normal">Звичайні умови</button>
+    </div>
+    <div class="hint" id="regimeHint"></div>
+  </section>
+
+  <section>
+    <div class="sum" id="summary"></div>
+  </section>
+
+  <section class="card" id="nextCard">
+    <h2>Що робити найближчим часом</h2>
+    <div id="nextList"></div>
+  </section>
+
+  <section>
+    <div class="chips" id="groupChips"></div>
+    <div id="groups"></div>
+  </section>
+
+  <section class="card" id="report">
+    <h2>Що зроблено → повідомлення для Claude</h2>
+    <div class="small muted">Познач роботи, скопіюй текст і надішли мені в чат — я внесу в журнал і оновлю сторінку.</div>
+    <div class="grid2">
+      <label class="field"><span>Дата</span><input type="date" id="rDate"></label>
+      <label class="field"><span>Пробіг, милі</span><input type="number" inputmode="numeric" id="rMi"></label>
+    </div>
+    <div class="field"><span>Що замінено / зроблено</span>
+      <div class="items-pick" id="rItems"></div>
+    </div>
+    <label class="field"><span>Деталі (бренд, номер, що помітили на СТО)</span><textarea id="rDetails" rows="3" placeholder="Напр.: олива Mobil 5W-30, фільтр оригінал; майстер сказав, що передні колодки ~30%"></textarea></label>
+    <div class="grid2">
+      <label class="field"><span>Ціна</span><input id="rCost" placeholder="напр. 2 400 грн"></label>
+      <label class="field"><span>Де</span><input id="rWhere" placeholder="СТО / сам"></label>
+    </div>
+    <pre class="msg" id="rOut"></pre>
+    <div class="btns">
+      <button type="button" id="rCopy">Скопіювати</button>
+      <button type="button" class="ghost" id="rShare" hidden>Поділитися…</button>
+      <button type="button" class="ghost" id="rClear">Очистити</button>
+    </div>
+  </section>
+
+  <section class="card" id="history">
+    <h2>Журнал робіт</h2>
+    <ul class="log" id="logList"></ul>
+  </section>
+
+  <section class="card" id="ref">
+    <h2>Довідка</h2>
+    <table class="spec" id="specTable"></table>
+    <h2 style="margin-top:18px">На що зважати саме з цим авто</h2>
+    <ul class="issues" id="issues"></ul>
+    <h2 style="margin-top:18px">Що Hyundai вважає «важкими умовами»</h2>
+    <ul class="issues" id="severeList"></ul>
+    <div class="small muted">Якщо підходить хоча б один пункт — обирай «Важкі умови». Для України це майже завжди так.</div>
+  </section>
+
+</main>
+
+<footer id="foot"></footer>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var D = window.CAR_DATA;
+  var KM = 1.609344;
+  var DAY = 864e5, MON = 30.4375 * DAY;
+
+  /* ---------- helpers ---------- */
+  var store = {
+    get: function(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+    set: function(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    del: function(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  };
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function pd(s){ var p = String(s).split("-").map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1, 12); }
+  function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function ua(d){ return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear(); }
+  function uaMonth(d){ return String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear(); }
+  function months(a, b){ return (b - a) / MON; }
+  function addMonths(d, m){ return new Date(d.getTime() + m * MON); }
+  var nf = new Intl.NumberFormat("uk-UA", {maximumFractionDigits:0});
+  function N(x){ return nf.format(Math.round(x)); }
+  function R(x, s){ s = s || 100; return Math.round(x / s) * s; }
+  function both(mi, s){ var v = s ? R(mi, s) : Math.round(mi); return N(v)+" миль · "+N(s ? R(v*KM, s) : v*KM)+" км"; }
+  function bothIv(mi){ return N(mi)+" миль · "+N(R(mi*KM, 100))+" км"; }
+  function miShort(mi){ return mi >= 1000 ? (Math.round(mi/100)/10).toString().replace(".", ",")+" тис." : N(mi); }
+  function mo(m){ m = Math.round(m); return m+" міс."; }
+  function toast(t){ var el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove("show"); }, 1800); }
+
+  var TODAY = new Date(); TODAY.setHours(12,0,0,0);
+  var regime = store.get("elantra.regime", D.defaultRegime || "severe");
+  var filter = "all";
+  var nextOpen = {};
+  var itemById = {};
+  D.items.forEach(function(it){ itemById[it.id] = it; });
+
+  /* ---------- odometer ---------- */
+  function odoPoints(){
+    var pts = D.odometer.map(function(o){ return {mi:o.mi, date:o.date, src:"data"}; });
+    D.log.forEach(function(e){ if (e.mi && e.date) pts.push({mi:e.mi, date:e.date, src:"log"}); });
+    var loc = store.get("elantra.odo", null);
+    if (loc && loc.mi) pts.push({mi:loc.mi, date:loc.date, src:"local"});
+    return pts;
+  }
+  function dataMax(){
+    var pts = odoPoints().filter(function(p){ return p.src !== "local"; });
+    return pts.reduce(function(a, b){ return b.mi > a.mi ? b : a; }, pts[0]);
+  }
+  function current(){
+    var pts = odoPoints();
+    return pts.reduce(function(a, b){ return b.mi > a.mi ? b : a; }, pts[0]);
+  }
+  function avgPerMonth(){
+    var pts = odoPoints().slice().sort(function(a, b){ return pd(a.date) - pd(b.date); });
+    if (pts.length < 2) return D.avgMiPerMonth || null;
+    var a = pts[0], b = pts[pts.length-1];
+    var span = months(pd(a.date), pd(b.date));
+    if (span < 0.9 || b.mi <= a.mi) return D.avgMiPerMonth || null;
+    return (b.mi - a.mi) / span;
+  }
+
+  /* ---------- core calculation ---------- */
+  function lastFor(id){
+    var best = null;
+    D.log.forEach(function(e){
+      if ((e.items || []).indexOf(id) >= 0 && (!best || e.mi > best.mi || (e.mi === best.mi && e.date > best.date))) best = e;
+    });
+    return best;
+  }
+
+  function compute(it, odo, avg){
+    var last = lastFor(it.id), origin = null;
+    if (last) origin = {mi:last.mi, date:pd(last.date), kind:"log", entry:last};
+    else if (it.fromFactory) origin = {mi:0, date:pd(D.car.inServiceDate), kind:"factory"};
+    var r = {it:it, origin:origin, assumed: !!(origin && origin.kind === "factory")};
+
+    if (it.interval){
+      r.type = "interval";
+      var iv = it.interval[regime];
+      if (iv === null || iv === undefined){ r.status = "na"; r.frac = 0; return r; }
+      if (r.assumed && it.first) { iv = it.first; r.usingFirst = true; }
+      r.iv = iv;
+      if (!origin){ r.status = "unknown"; r.frac = 0; return r; }
+      var usedMi = odo - origin.mi, usedMo = months(origin.date, TODAY), fr = [];
+      if (iv.mi){ r.remMi = iv.mi - usedMi; fr.push(usedMi / iv.mi); }
+      if (iv.mo){ r.remMo = iv.mo - usedMo; fr.push(usedMo / iv.mo); }
+      r.frac = Math.max.apply(null, fr);
+      var due = (r.remMi != null && r.remMi <= 0) || (r.remMo != null && r.remMo <= 0);
+      var soon = (r.remMi != null && r.remMi <= Math.max(500, iv.mi * 0.15)) || (r.remMo != null && r.remMo <= Math.max(1, iv.mo * 0.15));
+      r.status = due ? "overdue" : soon ? "soon" : "ok";
+      var ds = [];
+      if (r.remMi != null && avg) ds.push(addMonths(TODAY, Math.max(0, r.remMi) / avg));
+      if (r.remMo != null) ds.push(addMonths(TODAY, Math.max(0, r.remMo)));
+      if (ds.length && !due) r.dueDate = new Date(Math.min.apply(null, ds));
+      return r;
+    }
+
+    r.type = "life";
+    var L = it.life;
+    if (!origin){ r.status = "unknown"; r.frac = 0; return r; }
+    var uMi = odo - origin.mi, uMo = months(origin.date, TODAY);
+    var rank = {ok:0, soon:1, check:2, overdue:3}, st = "ok", frac = 0;
+    function judge(u, lo, hi){
+      var s = u >= hi ? "overdue" : u >= lo ? "check" : (lo - u) <= lo * 0.15 ? "soon" : "ok";
+      if (rank[s] > rank[st]) st = s;
+      frac = Math.max(frac, u / ((lo + hi) / 2));
+    }
+    if (L.mi){ r.miMin = L.mi[0] - uMi; r.miMax = L.mi[1] - uMi; judge(uMi, L.mi[0], L.mi[1]); }
+    if (L.mo){ r.moMin = L.mo[0] - uMo; r.moMax = L.mo[1] - uMo; judge(uMo, L.mo[0], L.mo[1]); }
+    // Якщо історія невідома і рахуємо від заводу — не кричимо «вичерпано», а просимо перевірити стан
+    if (r.assumed && st === "overdue"){ st = "check"; r.beyond = true; }
+    r.status = st; r.frac = frac;
+    if (L.mi && avg && r.miMax > 0){
+      r.winFrom = addMonths(TODAY, Math.max(0, r.miMin) / avg);
+      r.winTo = addMonths(TODAY, r.miMax / avg);
+    }
+    return r;
+  }
+
+  /* ---------- texts ---------- */
+  function ivText(iv){
+    if (iv === null) return "не потрібно";
+    if (!iv) return "—";
+    var p = [];
+    if (iv.mi) p.push("кожні "+bothIv(iv.mi));
+    if (iv.mo) p.push((iv.mi ? "або " : "кожні ")+mo(iv.mo));
+    return p.join(" ");
+  }
+  function lifeText(L){
+    var p = [];
+    if (L.mi) p.push(miShort(L.mi[0])+"–"+miShort(L.mi[1])+" миль ("+miShort(L.mi[0]*KM)+"–"+miShort(L.mi[1]*KM)+" км)");
+    if (L.mo) p.push(L.mo[0]+"–"+L.mo[1]+" міс.");
+    return p.join(" або ");
+  }
+  function pmText(min, max, unit){
+    var mid = (min + max) / 2, pm = (max - min) / 2;
+    if (unit === "mo") return "≈ "+Math.round(mid)+" ± "+Math.round(pm)+" міс.";
+    return "≈ "+N(R(mid))+" ± "+N(R(pm))+" миль ("+N(R(mid*KM))+" ± "+N(R(pm*KM))+" км)";
+  }
+  function remText(r){
+    var it = r.it;
+    if (r.status === "na") return "За звичайних умов Hyundai не вимагає. У важких — "+ivText(it.interval.severe)+".";
+    if (r.status === "unknown"){
+      return r.type === "interval"
+        ? "Невідомо, коли робилось. Зроби/перевір на найближчому ТО і внеси в журнал."
+        : "Невідомо, коли мінялось. Попроси СТО оцінити стан і внеси в журнал.";
+    }
+    var pre = r.assumed ? "Якщо заводське: " : "";
+    if (r.type === "interval"){
+      var t = [];
+      if (r.status === "overdue"){
+        if (r.remMi != null && r.remMi <= 0) t.push("прострочено на "+both(-r.remMi, 50));
+        if (r.remMo != null && r.remMo <= 0) t.push("прострочено на "+mo(-r.remMo));
+        return cap(pre + t.join("; "));
+      }
+      if (r.remMi != null) t.push("залишилось "+both(r.remMi, 50));
+      if (r.remMo != null) t.push((r.remMi != null ? "або " : "залишилось ")+mo(r.remMo));
+      return cap(pre + t.join(" "));
+    }
+    var out = [];
+    if (r.miMin != null){
+      if (r.miMax <= 0) out.push(r.assumed
+        ? "вже на ≈ "+both(-r.miMax, 100)+" понад типовий ресурс — перевір стан"
+        : "вийшов за типовий ресурс на ≈ "+both(-r.miMax, 100)+" — міняй або перевір стан");
+      else if (r.miMin <= 0) out.push("у зоні зносу: ще 0–"+both(r.miMax, 100)+" — перевір стан");
+      else out.push("ресурс "+pmText(r.miMin, r.miMax, "mi"));
+    }
+    if (r.moMin != null){
+      if (r.moMax <= 0) out.push("за віком — вже понад "+(it.life.mo[1])+" міс.");
+      else if (r.moMin <= 0) out.push("за віком у зоні заміни: ще до "+mo(r.moMax));
+      else out.push("за віком "+pmText(r.moMin, r.moMax, "mo"));
+    }
+    return cap(pre + out.join("; "));
+  }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function pillText(r){
+    var a = r.it.action;
+    switch (r.status){
+      case "overdue": return r.type === "life" ? (a === "inspect" ? "Пора перевірити" : "Ресурс вичерпано") : (a === "inspect" ? "Пора перевірити" : "Прострочено");
+      case "check": return "Перевір стан";
+      case "soon": return "Скоро";
+      case "ok": return "OK";
+      case "unknown": return "Невідомо";
+      case "na": return "Не потрібно";
+    }
+    return "";
+  }
+  function originText(r){
+    if (!r.origin) return "Історія невідома";
+    if (r.origin.kind === "log") return "Остання: "+ua(r.origin.date)+" · "+N(r.origin.mi)+" миль";
+    return "Історія невідома — рахую від заводу";
+  }
+  var sourceName = {manual:"Мануал Hyundai (США)", typical:"Типовий ресурс (орієнтир)", rec:"Рекомендація (заводського інтервалу немає)"};
+
+  /* ---------- render ---------- */
+  var results = [];
+  function priority(r){
+    var base = {overdue:0, check:1, soon:2, unknown:3, ok:4, na:5}[r.status];
+    return base * 10 - Math.min(r.frac || 0, 9.9);
+  }
+
+  function render(){
+    var cur = current(), dm = dataMax(), avg = avgPerMonth();
+    results = D.items.map(function(it){ return compute(it, cur.mi, avg); });
+
+    // odometer card
+    $("odoNum").innerHTML = N(cur.mi)+" <span>миль</span>";
+    $("odoKm").textContent = "≈ "+N(cur.mi * KM)+" км";
+    $("odoMeta").textContent = "станом на "+ua(pd(cur.date))+" · "+(avg ? "≈ "+N(avg)+" миль/міс. ("+N(avg*KM)+" км)" : "середній пробіг за місяць з'явиться після 2-го запису");
+    var lh = "";
+    if (cur.src === "local"){
+      lh = '<div class="notice">Цей пробіг введено тільки на цьому пристрої (в журналі — '+N(dm.mi)+' миль). Щоб зберегти назавжди — надішли мені повідомлення нижче. <button type="button" class="ghost" id="odoReset" style="margin-top:6px;padding:5px 10px">Скинути</button></div>';
+    }
+    $("odoLocal").innerHTML = lh;
+    if ($("odoReset")) $("odoReset").onclick = function(){ store.del("elantra.odo"); render(); toast("Скинуто"); };
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){ b.classList.toggle("on", b.dataset.regime === regime); });
+    $("regimeHint").textContent = regime === "severe"
+      ? "Важкі умови: короткі поїздки, холод, погані дороги, пил, затори. Інтервали коротші."
+      : "Звичайні умови — заводські інтервали для «ідеальної» експлуатації.";
+
+    // summary
+    var c = {overdue:0, warn:0, unknown:0, ok:0};
+    results.forEach(function(r){
+      if (r.status === "overdue") c.overdue++;
+      else if (r.status === "check" || r.status === "soon") c.warn++;
+      else if (r.status === "unknown") c.unknown++;
+      else c.ok++;
+    });
+    var sums = [["overdue","r",c.overdue,"Терміново"],["warn","a",c.warn,"Скоро / перевір"],["unknown","g",c.unknown,"Невідомо"],["ok","ok",c.ok,"OK"]];
+    $("summary").innerHTML = sums.map(function(s){
+      return '<button type="button" class="'+s[1]+(filter===s[0]?" on":"")+'" data-f="'+s[0]+'"><b>'+s[2]+'</b><small>'+s[3]+'</small></button>';
+    }).join("");
+    Array.prototype.forEach.call($("summary").querySelectorAll("button"), function(b){
+      b.onclick = function(){ filter = (filter === b.dataset.f) ? "all" : b.dataset.f; render(); $("groupChips").scrollIntoView({behavior:"smooth", block:"start"}); };
+    });
+
+    // next lists
+    var byP = function(a, b){ return priority(a) - priority(b); };
+    var lists = [
+      ["Пора робити", results.filter(function(r){ return r.status === "overdue" || r.status === "soon"; }).sort(byP)],
+      ["Невідомо, коли робилось — базове ТО", results.filter(function(r){ return r.status === "unknown" && r.type === "interval"; })],
+      ["Перевір стан на СТО", results.filter(function(r){ return r.status === "check" || (r.status === "unknown" && r.type === "life"); }).sort(byP)]
+    ];
+    var nh = "";
+    lists.forEach(function(L, i){
+      if (!L[1].length) return;
+      var key = "x"+i, expanded = nextOpen[key];
+      nh += '<div class="nhead">'+L[0]+' <small>'+L[1].length+'</small></div><ul class="next">';
+      L[1].forEach(function(r, j){
+        var hide = !expanded && j >= 5 ? ' hidden' : '';
+        var sub = r.status !== "unknown" ? remText(r) : r.type === "interval" ? "Регламент: "+ivText(r.iv) : "Типовий ресурс: "+lifeText(r.it.life);
+        nh += '<li data-id="'+r.it.id+'" class="st-'+r.status+'"'+hide+'><div class="nm"><div>'+esc(r.it.name)+'</div><small>'+esc(sub)+'</small></div><span class="pill">'+pillText(r)+'</span></li>';
+      });
+      nh += '</ul>';
+      if (L[1].length > 5) nh += '<button type="button" class="ghost morebtn" data-k="'+key+'">'+(expanded ? "Згорнути" : "Показати всі ("+L[1].length+")")+'</button>';
+    });
+    $("nextList").innerHTML = nh || '<p class="muted">Все в нормі 👌</p>';
+    Array.prototype.forEach.call($("nextList").querySelectorAll("li[data-id]"), function(li){
+      li.onclick = function(){ openItem(li.dataset.id); };
+    });
+    Array.prototype.forEach.call($("nextList").querySelectorAll(".morebtn"), function(b){
+      b.onclick = function(){ nextOpen[b.dataset.k] = !nextOpen[b.dataset.k]; render(); };
+    });
+
+    // chips
+    var chips = [["all","Усі"],["overdue","Терміново"],["warn","Скоро / перевір"],["unknown","Невідомо"],["ok","OK"]];
+    $("groupChips").innerHTML = chips.map(function(ch){ return '<button type="button" data-f="'+ch[0]+'" class="'+(filter===ch[0]?"on":"")+'">'+ch[1]+'</button>'; }).join("");
+    Array.prototype.forEach.call($("groupChips").querySelectorAll("button"), function(b){ b.onclick = function(){ filter = b.dataset.f; render(); }; });
+
+    // groups
+    var open = {};
+    Array.prototype.forEach.call(document.querySelectorAll("details.item[open]"), function(d){ open[d.dataset.id] = 1; });
+    var html = "";
+    Object.keys(D.groups).forEach(function(g){
+      var rs = results.filter(function(r){ return r.it.group === g && match(r); });
+      if (!rs.length) return;
+      var bad = rs.filter(function(r){ return r.status === "overdue"; }).length;
+      html += '<div class="group"><h2>'+esc(D.groups[g])+' <small>'+rs.length+' поз.'+(bad ? ' · '+bad+' терміново' : '')+'</small></h2>';
+      rs.forEach(function(r){ html += card(r, open[r.it.id]); });
+      html += "</div>";
+    });
+    $("groups").innerHTML = html || '<div class="card muted">Нічого не знайдено для цього фільтра.</div>';
+
+    renderLog();
+  }
+
+  function match(r){
+    if (filter === "all") return true;
+    if (filter === "overdue") return r.status === "overdue";
+    if (filter === "warn") return r.status === "check" || r.status === "soon";
+    if (filter === "unknown") return r.status === "unknown";
+    if (filter === "ok") return r.status === "ok" || r.status === "na";
+    return true;
+  }
+
+  function card(r, isOpen){
+    var it = r.it;
+    var w = r.status === "unknown" || r.status === "na" ? 0 : Math.max(3, Math.min(1, r.frac) * 100);
+    var meta = originText(r);
+    if (r.dueDate) meta += " · ≈ до "+uaMonth(r.dueDate);
+    if (r.winFrom && r.status !== "overdue") meta += " · заміна ≈ "+uaMonth(r.winFrom)+"–"+uaMonth(r.winTo);
+    var flag = r.assumed ? '<span class="flag">від заводу?</span>' : "";
+
+    var regRows = "";
+    if (it.interval){
+      regRows += "<dt>Важкі умови</dt><dd>"+ivText(it.interval.severe)+"</dd>";
+      regRows += "<dt>Звичайні</dt><dd>"+ivText(it.interval.normal)+(it.interval.normal === null ? " (без обслуговування)" : "")+"</dd>";
+      if (it.first) regRows += "<dt>Перша заміна</dt><dd>"+ivText(it.first).replace("кожні ", "")+"</dd>";
+    } else {
+      regRows += "<dt>Типовий ресурс</dt><dd>"+lifeText(it.life)+"</dd>";
+    }
+    regRows += "<dt>Джерело</dt><dd>"+(sourceName[it.source] || "—")+"</dd>";
+
+    var hist = D.log.filter(function(e){ return (e.items || []).indexOf(it.id) >= 0; })
+      .sort(function(a, b){ return b.mi - a.mi; })
+      .map(function(e){ return "<li>"+ua(pd(e.date))+" · "+N(e.mi)+" миль"+(e.details ? " — "+esc(e.details) : "")+"</li>"; }).join("");
+
+    var body = '<dl>'+regRows+'</dl>';
+    if (it.sourceNote) body += '<p class="small muted">'+esc(it.sourceNote)+'</p>';
+    if (it.spec) body += '<p><b>Специфікація.</b> '+esc(it.spec)+'</p>';
+    if (it.parts && it.parts.length) body += '<p><b>Номери деталей:</b></p><ul>'+it.parts.map(function(p){ return "<li>"+esc(p)+"</li>"; }).join("")+'</ul>';
+    if (it.tips) body += '<div class="tipbox">💡 '+esc(it.tips)+'</div>';
+    body += '<p><b>Історія:</b> '+(hist ? "</p><ul>"+hist+"</ul>" : '<span class="muted">записів ще немає</span></p>');
+
+    return '<details class="item st-'+r.status+'" data-id="'+it.id+'" id="it-'+it.id+'"'+(isOpen ? " open" : "")+'>'+
+      '<summary><div class="row1"><h3>'+esc(it.name)+flag+'</h3><span class="pill">'+pillText(r)+'</span></div>'+
+      '<div class="bar"><i style="width:'+w+'%"></i></div>'+
+      '<div class="rem">'+esc(remText(r))+'</div>'+
+      '<div class="meta">'+esc(meta)+'<span class="more">▾</span></div></summary>'+
+      '<div class="body">'+body+'</div></details>';
+  }
+
+  function openItem(id){
+    if (filter !== "all"){ filter = "all"; render(); }
+    var el = $("it-"+id); if (!el) return;
+    el.open = true;
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+
+  function renderLog(){
+    var L = D.log.slice().sort(function(a, b){ return b.mi - a.mi || (b.date > a.date ? 1 : -1); });
+    if (!L.length){
+      $("logList").innerHTML = '<li class="muted" style="border:0;padding-left:0">Поки порожньо. Напиши мені, що і на якому пробігу міняв (навіть приблизно) — я додам, і статуси стануть точними.</li>';
+      return;
+    }
+    $("logList").innerHTML = L.map(function(e){
+      var names = (e.items || []).map(function(id){ return itemById[id] ? itemById[id].name : id; });
+      return '<li><div class="when">'+ua(pd(e.date))+' · '+N(e.mi)+' миль ('+N(e.mi*KM)+' км)</div>'+
+        '<div class="t">'+esc(e.title || names.join(", "))+'</div>'+
+        (e.title && names.length ? '<div class="small">'+esc(names.join(" · "))+'</div>' : '')+
+        (e.details ? '<div class="small muted">'+esc(e.details)+'</div>' : '')+
+        ((e.cost || e.where) ? '<div class="small muted">'+esc([e.cost, e.where].filter(Boolean).join(" · "))+'</div>' : '')+
+        '</li>';
+    }).join("");
+  }
+
+  /* ---------- report composer ---------- */
+  function buildReport(){
+    var groups = {};
+    D.items.forEach(function(it){ (groups[it.group] = groups[it.group] || []).push(it); });
+    $("rItems").innerHTML = Object.keys(D.groups).map(function(g){
+      return '<div class="g">'+esc(D.groups[g])+'</div>'+(groups[g] || []).map(function(it){
+        return '<label><input type="checkbox" value="'+it.id+'"> '+esc(it.name)+'</label>';
+      }).join("");
+    }).join("");
+    $("rDate").value = iso(TODAY);
+    $("rMi").value = current().mi;
+    ["rDate","rMi","rDetails","rCost","rWhere"].forEach(function(id){ $(id).addEventListener("input", updateMsg); });
+    $("rItems").addEventListener("change", updateMsg);
+    $("rCopy").onclick = function(){
+      var t = $("rOut").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){ toast("Скопійовано — встав у чат з Claude"); }, fallbackCopy);
+      } else fallbackCopy();
+    };
+    if (navigator.share){
+      $("rShare").hidden = false;
+      $("rShare").onclick = function(){ navigator.share({text: $("rOut").textContent}).catch(function(){}); };
+    }
+    $("rClear").onclick = function(){
+      Array.prototype.forEach.call($("rItems").querySelectorAll("input"), function(i){ i.checked = false; });
+      $("rDetails").value = ""; $("rCost").value = ""; $("rWhere").value = "";
+      $("rDate").value = iso(TODAY); $("rMi").value = current().mi; updateMsg();
+    };
+    updateMsg();
+  }
+  function fallbackCopy(){
+    var r = document.createRange(); r.selectNodeContents($("rOut"));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    try { document.execCommand("copy"); toast("Скопійовано"); } catch(e){ toast("Виділено — скопіюй вручну"); }
+  }
+  function updateMsg(){
+    var ids = Array.prototype.map.call($("rItems").querySelectorAll("input:checked"), function(i){ return i.value; });
+    var mi = Number($("rMi").value) || 0;
+    var d = $("rDate").value ? pd($("rDate").value) : TODAY;
+    var lines = ["Elantra — оновлення сервіс-трекера", "Дата: "+ua(d), "Пробіг: "+N(mi)+" миль"];
+    if (ids.length){
+      lines.push("Зроблено:");
+      ids.forEach(function(id){ lines.push("- "+itemById[id].name+" ["+id+"]"); });
+    } else lines.push("Робіт немає — тільки оновити пробіг.");
+    if ($("rDetails").value.trim()) lines.push("Деталі: "+$("rDetails").value.trim());
+    if ($("rCost").value.trim()) lines.push("Ціна: "+$("rCost").value.trim());
+    if ($("rWhere").value.trim()) lines.push("Де: "+$("rWhere").value.trim());
+    $("rOut").textContent = lines.join("\n");
+  }
+
+  /* ---------- static parts ---------- */
+  function renderStatic(){
+    var c = D.car;
+    if (c.photo){ $("heroImg").src = c.photo; $("heroImg").hidden = false; }
+    $("carTitle").textContent = c.title;
+    $("carSub").textContent = c.subtitle;
+    $("carTags").innerHTML = [c.trim, c.origin].filter(Boolean).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join("");
+    $("specTable").innerHTML = D.reference.specs.map(function(s){ return "<tr><td>"+esc(s[0])+"</td><td>"+esc(s[1])+"</td></tr>"; }).join("");
+    $("issues").innerHTML = D.reference.issues.map(function(s){ return "<li>"+s+"</li>"; }).join("");
+    $("severeList").innerHTML = D.reference.severe.map(function(s){ return "<li>"+esc(s)+"</li>"; }).join("");
+    $("foot").innerHTML = "Дані оновлено "+ua(pd(D.updated))+". "+esc(c.inServiceNote || "")+"<br>Ресурси — орієнтир. Остаточне рішення про заміну — за станом деталі.";
+  }
+
+  /* ---------- events ---------- */
+  $("odoForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = Math.round(Number($("odoInput").value));
+    if (!v || v < 0){ toast("Введи пробіг у милях"); return; }
+    var dm = dataMax();
+    if (v < dm.mi){ toast("Менше за останній запис ("+N(dm.mi)+")"); return; }
+    if (v > dm.mi + 60000 && !confirm("Це на "+N(v - dm.mi)+" миль більше за останній запис. Точно милі, а не км?")) return;
+    store.set("elantra.odo", {mi:v, date:iso(TODAY)});
+    $("odoInput").value = "";
+    $("odoHint").textContent = "Введи пробіг з одометра (милі) — ресурс перерахується одразу.";
+    $("odoInput").blur();
+    render();
+    $("rMi").value = v; updateMsg();
+    toast("Перераховано для "+N(v)+" миль");
+  });
+  $("odoInput").addEventListener("input", function(){
+    var v = Number(this.value);
+    $("odoHint").textContent = v ? "= "+N(v * KM)+" км" : "Введи пробіг з одометра (милі) — ресурс перерахується одразу.";
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){
+    b.onclick = function(){ regime = b.dataset.regime; store.set("elantra.regime", regime); render(); };
+  });
+
+  renderStatic();
+  render();
+  buildReport();
+})();
+</script>
+</body>
+</html>
