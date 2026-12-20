@@ -464,6 +464,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   function partialNote(r){
     var e = noteFor(r.it.id);
     if (!e) return "";
+    // примітка застаріла, якщо після неї була повна заміна
+    if (r.origin && r.origin.kind === "log" && e.mi < r.origin.mi) return "";
     var reset = (e.noReset || []).indexOf(r.it.id) < 0;
     return reset ? e.partial[r.it.id] : ua(pd(e.date))+": "+e.partial[r.it.id]+" (ресурс не обнулено)";
   }
