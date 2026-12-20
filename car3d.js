@@ -16,21 +16,22 @@ const bucket = (st) => st === 'overdue' ? 'overdue' : (st === 'check' || st === 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- сцена ---------- */
-let renderer;
+let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  host.appendChild(renderer.domElement);
 } catch (e) {
-  host.innerHTML = '<p class="small muted" style="padding:16px">3D не підтримується цим браузером.</p>';
-  throw e;
+  // без WebGL показуємо тільки список деталей з кольорами
+  host.style.height = 'auto';
+  host.innerHTML = '<p class="small muted" style="padding:12px 6px">3D-модель недоступна в цьому браузері — стан деталей у списку нижче.</p>';
 }
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
 camera.position.set(4.4, 2.35, 4.6);
 
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = renderer ? new OrbitControls(camera, renderer.domElement) : { target: new THREE.Vector3(), addEventListener() {}, update() { return false; } };
 controls.target.set(0, 0.6, 0);
 controls.enableDamping = true;
 controls.enablePan = false;
@@ -310,8 +311,8 @@ function select(p, fromList) {
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 let down = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
-renderer.domElement.addEventListener('pointerup', (e) => {
+if (renderer) renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+if (renderer) renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
   down = null;
   const r = renderer.domElement.getBoundingClientRect();
@@ -324,6 +325,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 /* ---------- рендер ---------- */
 let needRender = true, visible = true;
 function resize() {
+  if (!renderer) return;
   const w = host.clientWidth, h = host.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -346,6 +348,7 @@ function fit() {
 new ResizeObserver(resize).observe(host);
 new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(host);
 function loop() {
+  if (!renderer) return;
   requestAnimationFrame(loop);
   if (!visible) return;
   const moved = controls.update();
