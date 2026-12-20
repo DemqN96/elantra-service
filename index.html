@@ -201,6 +201,17 @@ table.money small{display:block;color:var(--muted);font-size:12px}
 .fcol .y{position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;opacity:.8}
 .fcol .v{position:absolute;left:-10px;right:-10px;font-size:10.5px;font-weight:600;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
 .fcol .v,.fcol .y{z-index:2}
+.fform{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:10px}
+.fform input{background:var(--card)}
+.fform .seg{margin-top:0;background:var(--card)}
+.fform .seg button.on{background:var(--soft)}
+.fpend{background:var(--amber-bg);border-radius:12px;padding:10px 12px;margin-top:10px}
+.fpend pre.msg{background:var(--card)}
+.ftag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:0 5px;margin-left:4px;border:1px solid var(--line);color:var(--muted)}
+.cbar{height:5px;background:var(--gray-bg);border-radius:99px;margin-top:6px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.cfull{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14px}
+.fdel{background:transparent;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:8px;font-size:12px;margin-left:6px}
 .fdet{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;margin-top:8px;min-height:38px}
 .fdet b{font-variant-numeric:tabular-nums}
 table.money td.c{text-align:right;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:8px}
@@ -305,9 +316,49 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     <ul class="log" id="logList"></ul>
   </section>
 
+  <section class="card" id="cost" hidden>
+    <h2>Скільки коштує кілометр</h2>
+    <div class="kpi kpi3" id="costKpi"></div>
+    <table class="money" id="costTable"></table>
+    <p class="small muted" id="costNote"></p>
+    <div class="btns" style="margin-top:4px"><button type="button" class="ghost" id="cAddExp">+ Додати витрату (страховка, мийка…)</button></div>
+    <details class="fold" id="costDep"><summary>Врахувати, на скільки подешевшала машина</summary>
+      <div class="grid2">
+        <label class="field"><span>Скільки коштує зараз, $</span><input type="number" id="cValue" inputmode="decimal" min="0" placeholder="напр. 10500"></label>
+        <label class="field"><span>Курс, грн/$</span><input type="number" id="cRate" inputmode="decimal" step="0.01" min="0"></label>
+      </div>
+      <div class="hint" id="cHint"></div>
+      <div id="cDepOut"></div>
+    </details>
+    <details class="fold"><summary id="expSum">Інші витрати</summary><div id="expList"></div></details>
+  </section>
+
   <section class="card" id="fuel" hidden>
     <h2>Пальне і пробіг</h2>
     <div class="kpi kpi3" id="fuelKpi"></div>
+    <div class="btns" style="margin-top:10px"><button type="button" id="fAddBtn">+ Додати чек</button></div>
+    <form id="fForm" class="fform" hidden autocomplete="off">
+      <div class="field"><span>Що додаєш</span><div class="seg" id="fType"><button type="button" data-t="fuel" class="on">Чек на пальне</button><button type="button" data-t="other">Інша витрата</button></div></div>
+      <div class="grid2">
+        <label class="field"><span>Дата</span><input type="date" id="fDate" required></label>
+        <label class="field"><span>Сума, грн</span><input type="number" id="fUah" inputmode="decimal" step="0.01" min="0" placeholder="2450"></label>
+        <label class="field f-fuel"><span>Літри</span><input type="number" id="fL" inputmode="decimal" step="0.01" min="0" placeholder="якщо є в чеку"></label>
+        <label class="field f-fuel"><span>АЗС</span><input id="fNet" list="fNets" placeholder="WOG…"></label>
+      </div>
+      <datalist id="fNets"><option value="WOG"><option value="OKKO"><option value="UPG"><option value="SOCAR"><option value="Укрнафта"><option value="BRSM-Нафта"><option value="Shell"><option value="AMIC"></datalist>
+      <label class="field f-other" hidden><span>Що саме</span><input id="fWhat" list="fWhats" placeholder="Мийка, автоцивілка…"></label>
+      <datalist id="fWhats"><option value="Автоцивілка (ОСЦПВ)"><option value="Мийка"><option value="Парковка"><option value="Омивач / лампи / дрібниці"><option value="Запчастини"><option value="Шиномонтаж"><option value="Штраф"><option value="Інше"></datalist>
+      <div class="field f-fuel"><span>Оплата</span><div class="seg fpay" id="fPay"><button type="button" data-pay="card" class="on">Картка / застосунок</button><button type="button" data-pay="cash">Готівка</button></div></div>
+      <label class="field"><span>Пробіг на одометрі, милі — якщо глянув</span><input type="number" id="fMi" inputmode="numeric" min="0" placeholder="необов'язково"></label>
+      <div class="hint" id="fHint"></div>
+      <div class="btns" style="margin-top:10px"><button type="submit">Зберегти чек</button><button type="button" class="ghost" id="fCancel">Скасувати</button></div>
+    </form>
+    <div class="fpend" id="fPend" hidden>
+      <b>Додано на цьому пристрої: <span id="fPendN"></span></b>
+      <div class="small muted">Вже враховано в усіх розрахунках, але видно тільки тут. Надішли мені цей текст — внесу в базу, і все буде на всіх пристроях.</div>
+      <pre class="msg" id="fPendMsg"></pre>
+      <div class="btns"><button type="button" id="fCopy">Скопіювати для Claude</button><button type="button" class="ghost" id="fShare" hidden>Поділитися</button></div>
+    </div>
     <div class="fhead"><b>Пробіг по місяцях</b><span class="small muted">оцінка за чеками, милі</span></div>
     <div class="fchart" id="fuelChart"></div>
     <div class="flegend" id="fuelLegend"></div>
@@ -386,12 +437,17 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     if (loc && loc.mi) pts.push({mi:loc.mi, date:loc.date, src:"local"});
     return pts;
   }
-  function dataMax(){
-    var pts = odoPoints().filter(function(p){ return p.src !== "local"; });
+  function dataMax(){ // найбільший ТОЧНИЙ показ з бази (округлене «зі слів» можна перебити меншим точним)
+    var pts = odoPoints().filter(function(p){ return p.src !== "local" && !p.approx; });
+    if (!pts.length) pts = odoPoints().filter(function(p){ return p.src !== "local"; });
     return pts.reduce(function(a, b){ return b.mi > a.mi ? b : a; }, pts[0]);
   }
   function current(){
-    var pts = odoPoints();
+    var all = odoPoints();
+    // округлений показ відкидаю, якщо є точний того ж дня або пізніше
+    var pts = all.filter(function(p){
+      return !p.approx || !all.some(function(q){ return !q.approx && pd(q.date) >= pd(p.date); });
+    });
     return pts.reduce(function(a, b){ return b.mi > a.mi ? b : a; }, pts[0]);
   }
   function exactPoints(){ // тільки точні покази (акти СТО, документи) — без округлених «зі слів»
@@ -581,7 +637,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     }
     $("odoLocal").innerHTML = lh;
     if ($("odoReset")) $("odoReset").onclick = function(){ store.del("elantra.odo"); render(); toast("Скинуто"); };
-    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){ b.classList.toggle("on", b.dataset.regime === regime); });
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button[data-regime]"), function(b){ b.classList.toggle("on", b.dataset.regime === regime); });
     $("regimeHint").textContent = regime === "severe"
       ? "Важкі умови: короткі поїздки, холод, погані дороги, пил, затори. Інтервали коротші."
       : "Звичайні умови — заводські інтервали для «ідеальної» експлуатації.";
@@ -796,11 +852,23 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   var MF = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
   function dec(x, n){ return x.toFixed(n == null ? 1 : n).replace(".", ","); }
   function plChek(n){ var a = n % 10, b = n % 100; return n+" "+(a === 1 && b !== 11 ? "чек" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "чеки" : "чеків"); }
-  function netName(n){ return n === "WOG" ? "WOG" : "інша мережа"; }
+  function netName(n){ return !n ? "АЗС" : n === "other" ? "інша мережа" : n; }
+  // чеки, додані вручну на цьому пристрої (поки не внесені в data.js)
+  function localFuel(){
+    var L = store.get("elantra.fuel", []);
+    if (!Array.isArray(L)) L = [];
+    var keep = L.filter(function(x){ // якщо такий чек уже є в базі — локальну копію прибираю
+      return !(D.fuel || []).some(function(f){
+        return f.date === x.date && (x.uah ? Math.abs((f.uah || 0) - x.uah) < 1 : Math.abs((f.l || 0) - x.l) < 0.05);
+      });
+    });
+    if (keep.length !== L.length) store.set("elantra.fuel", keep);
+    return keep;
+  }
   function fuelRows(){
-    var F = D.fuel || [];
+    var F = (D.fuel || []).concat(localFuel().map(function(x){ var o = {}; for (var k in x) o[k] = x[k]; o.local = true; return o; }));
     // ціна за літр з чеків, де літри відомі (бонуси додаю назад — це теж оплата пального)
-    var P = F.filter(function(f){ return f.l; }).map(function(f){ return {t: pd(f.date).getTime(), p: (f.uah + (f.bonus || 0)) / f.l}; })
+    var P = F.filter(function(f){ return f.l && f.uah; }).map(function(f){ return {t: pd(f.date).getTime(), p: (f.uah + (f.bonus || 0)) / f.l}; })
       .sort(function(a, b){ return a.t - b.t; });
     function priceAt(t){
       if (!P.length) return null;
@@ -813,9 +881,9 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
       return P[P.length-1].p;
     }
     return F.map(function(f){
-      var d = pd(f.date), p = f.l ? null : priceAt(d.getTime());
-      return {f: f, d: d, uah: f.uah, l: f.l || (p ? f.uah / p : 0), est: !f.l};
-    }).sort(function(a, b){ return a.d - b.d; });
+      var d = pd(f.date), p = (f.l && f.uah) ? null : priceAt(d.getTime());
+      return {f: f, d: d, uah: f.uah || (p ? f.l * p : 0), l: f.l || (p ? f.uah / p : 0), est: !f.l, estUah: !f.uah};
+    }).sort(function(a, b){ return a.d - b.d || (a.f.local ? 1 : 0) - (b.f.local ? 1 : 0); });
   }
   function litersIn(R, a, b){ var s = 0; R.forEach(function(r){ if (r.d > a && r.d <= b) s += r.l; }); return s; }
   function fuelStats(){
@@ -876,6 +944,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
       '<div><b>'+(perMoUah ? "≈ "+N(Math.round(perMoUah / 50) * 50) : N(st.uah))+'</b><small>'+(perMoUah ? "грн/міс. на пальне" : "грн на пальне")+'</small></div>';
 
     // графік
+    $("fuelChart").hidden = false; $("fuelDet").hidden = false;
     if (st.K){
       var H = 140, max = 0;
       M.forEach(function(r){ max = Math.max(max, r.mi); });
@@ -933,20 +1002,244 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     R.forEach(function(r){ var y = r.d.getFullYear(); byY[y] = byY[y] || {L: 0, uah: 0, n: 0}; byY[y].L += r.l; byY[y].uah += r.uah; byY[y].n++; });
     var rows = R.slice().reverse().map(function(r){
       var sub = [netName(r.f.net)];
+      if (r.f.pay === "cash") sub.push("готівка");
+      if (r.f.mi) sub.push(N(r.f.mi)+" миль");
       if (r.f.note) sub.push(r.f.note);
       if (r.f.bonus) sub.push("+ "+N(r.f.bonus)+" грн бонусами");
       if (r.f.dApprox) sub.push("дата приблизна: "+r.f.dApprox);
-      return "<tr><td>"+(r.f.dApprox ? "≈ " : "")+ua(r.d)+"<small>"+esc(sub.join(" · "))+"</small></td>"+
-        '<td class="c">'+(r.est ? "≈ " : "")+dec(r.l)+" л</td><td>"+N(r.uah)+" грн</td></tr>";
+      return "<tr><td>"+(r.f.dApprox ? "≈ " : "")+ua(r.d)+(r.f.local ? '<span class="ftag">вручну</span><button type="button" class="fdel" data-del="'+esc(r.f.id)+'" aria-label="Видалити чек">✕</button>' : "")+
+        "<small>"+esc(sub.join(" · "))+"</small></td>"+
+        '<td class="c">'+(r.est ? "≈ " : "")+dec(r.l)+" л</td><td>"+(r.estUah ? "≈ " : "")+N(r.uah)+" грн</td></tr>";
     }).join("");
     Object.keys(byY).sort().forEach(function(y){
       rows += '<tr class="tot"><td>За '+y+' рік <small>'+plChek(byY[y].n)+'</small></td><td class="c">≈ '+N(byY[y].L)+' л</td><td>'+N(byY[y].uah)+" грн</td></tr>";
     });
     rows += '<tr class="tot"><td>Усього</td><td class="c">≈ '+N(st.L)+' л</td><td>'+N(st.uah)+" грн</td></tr>";
-    $("fuelList").innerHTML = '<table class="money">'+rows+'</table><p class="small muted">«≈ л» — літрів у чеку немає, оцінено за ціною. Готівкових заправок тут немає.</p>';
+    $("fuelList").innerHTML = '<table class="money">'+rows+'</table><p class="small muted">«≈» — цього числа в чеку немає, оцінено за ціною. Готівка тут є, тільки якщо додав її вручну.</p>';
+    renderFuelPending();
+    renderCost();
 
     // плитка у «Витрати на авто»
-    if (!$("money").hidden) $("moneyKpi").innerHTML += '<div><b>'+N(st.uah)+' грн</b><small>пальне (чеки, '+R.length+' шт.)</small></div>';
+    if (!$("money").hidden){
+      var old = $("mFuel"); if (old) old.parentNode.removeChild(old);
+      $("moneyKpi").insertAdjacentHTML("beforeend", '<div id="mFuel"><b>'+N(st.uah)+' грн</b><small>пальне (чеки, '+R.length+' шт.)</small></div>');
+    }
+  }
+
+  function fuelMsg(L){
+    return ["Elantra — чеки на пальне (внести в базу)"].concat(L.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; }).map(function(x){
+      return "- "+ua(pd(x.date))+" · "+(x.net || "АЗС")+" · "+(x.l ? dec(x.l, 2)+" л" : "літри невідомі")+" · "+
+        (x.uah ? dec(x.uah, 2)+" грн" : "сума невідома")+" · "+(x.pay === "cash" ? "готівка" : "картка")+(x.mi ? " · пробіг "+N(x.mi)+" миль" : "");
+    })).join("\n");
+  }
+  function renderFuelPending(){
+    var L = localFuel(), X = localExp();
+    $("fPend").hidden = !L.length && !X.length;
+    if (!L.length && !X.length) return;
+    $("fPendN").textContent = [L.length ? plChek(L.length) : "", X.length ? X.length+" "+(X.length === 1 ? "витрата" : X.length < 5 ? "витрати" : "витрат") : ""].filter(Boolean).join(", ");
+    var t = [];
+    if (L.length) t.push(fuelMsg(L));
+    if (X.length) t.push((L.length ? "Інші витрати:" : "Elantra — інші витрати (внести в базу)")+"\n"+X.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; }).map(function(x){
+      return "- "+ua(pd(x.date))+" · "+x.what+" · "+dec(x.uah, 2)+" грн"+(x.mi ? " · пробіг "+N(x.mi)+" миль" : "");
+    }).join("\n"));
+    $("fPendMsg").textContent = t.join("\n");
+  }
+  function localExp(){
+    var L = store.get("elantra.exp", []);
+    if (!Array.isArray(L)) L = [];
+    var keep = L.filter(function(x){
+      return !(D.expenses || []).some(function(f){ return f.date === x.date && Math.abs((f.uah || 0) - x.uah) < 1; });
+    });
+    if (keep.length !== L.length) store.set("elantra.exp", keep);
+    return keep;
+  }
+  function expRows(){
+    return (D.expenses || []).concat(localExp().map(function(x){ var o = {}; for (var k in x) o[k] = x[k]; o.local = true; return o; }))
+      .map(function(e){ return {e: e, d: pd(e.date), uah: e.uah}; }).sort(function(a, b){ return a.d - b.d; });
+  }
+
+  /* ---------- cost per km ---------- */
+  function costStats(){
+    var ex = exactPoints();
+    if (!ex.length) return null;
+    var end = ex[ex.length-1], endD = pd(end.date), startMi = end.mi;
+    D.log.forEach(function(e){ if (e.mi && e.mi < startMi) startMi = e.mi; });
+    ex.forEach(function(p){ if (p.mi < startMi) startMi = p.mi; });
+    var FR = fuelRows(), F = FR.filter(function(r){ return r.d <= endD; });
+    var S = D.log.filter(function(e){ return e.costUah && pd(e.date) <= endD; });
+    var X = expRows().filter(function(r){ return r.d <= endD; });
+    var c = {end: end, endD: endD, startMi: startMi, km: (end.mi - startMi) * KM, fuel: 0, svc: 0, other: 0, nF: F.length, nS: S.length, nX: X.length, S: S};
+    F.forEach(function(r){ c.fuel += r.uah; });
+    S.forEach(function(e){ c.svc += e.costUah; });
+    X.forEach(function(r){ c.other += r.uah; });
+    c.total = c.fuel + c.svc + c.other;
+    var first = null;
+    F.forEach(function(r){ if (!first || r.d < first) first = r.d; });
+    S.forEach(function(e){ var d = pd(e.date); if (!first || d < first) first = d; });
+    c.months = first ? months(first, endD) : 0;
+    // пальне за нинішніми цінами: витрата × остання ціна з чека
+    var last = null;
+    FR.forEach(function(r){ if (r.f.l && r.f.uah) last = r; });
+    var fs = fuelStats();
+    if (last && fs && fs.l100){ c.priceNow = (last.f.uah + (last.f.bonus || 0)) / last.f.l; c.fuelNowKm = fs.l100 / 100 * c.priceNow; c.l100 = fs.l100; }
+    return c.km > 0 ? c : null;
+  }
+  function renderCost(){
+    var c = costStats();
+    if (!c){ $("cost").hidden = true; return; }
+    $("cost").hidden = false;
+    var B = D.purchase || {}, usd = 0, uahB = 0;
+    (B.usd || []).forEach(function(r){ usd += r[1]; });
+    (B.uah || []).forEach(function(r){ uahB += r[1]; });
+    var val = store.get("elantra.val", {});
+    var rate = Number(val.rate) || D.usdRate || 0, now = Number(val.value) || 0;
+    var dep = (now && rate && usd) ? (usd - now) * rate + uahB : null;
+    var perKm = c.total / c.km, full = dep != null && dep > 0 ? (c.total + dep) / c.km : null;
+    var shown = full || perKm;
+    $("costKpi").innerHTML =
+      '<div><b>≈ '+dec(shown)+'</b><small>грн/км '+(full ? "з усім, разом зі знеціненням" : "— пальне, ТО, ремонт")+'</small></div>'+
+      '<div><b>≈ '+dec(shown * KM)+'</b><small>грн за милю</small></div>'+
+      '<div><b>≈ '+N(Math.round(c.total / Math.max(c.months, 1) / 50) * 50)+'</b><small>грн/міс. на авто'+(full ? " (без знецінення)" : "")+'</small></div>';
+    function row(name, sub, sum){
+      var pct = c.total ? sum / c.total * 100 : 0;
+      return "<tr><td>"+name+"<small>"+sub+'</small><div class="cbar"><i style="width:'+pct.toFixed(1)+'%"></i></div></td>'+
+        "<td>"+N(sum)+" грн<small>"+dec(sum / c.km, 2)+" грн/км · "+(pct > 0 && pct < 1 ? "<1" : Math.round(pct))+"%</small></td></tr>";
+    }
+    var svcWhat = "шини, щітки, олива, фільтри, колодки, диски, рідини, діагностика";
+    var rows = row("Пальне", plChek(c.nF)+" (без готівки)"+(c.fuelNowKm ? " · за нинішньої ціни ≈ "+dec(c.priceNow, 0)+" грн/л вийде ≈ "+dec(c.fuelNowKm, 2)+" грн/км" : ""), c.fuel)+
+      row("ТО, ремонт, розхідники", c.nS+" "+(c.nS === 1 ? "запис" : c.nS < 5 ? "записи" : "записів")+" у журналі: "+svcWhat, c.svc)+
+      (c.other ? row("Інші витрати", c.nX+" шт. — див. список нижче", c.other) : "");
+    rows += '<tr class="tot"><td>Разом<small>за '+dec(c.months, 1)+" міс. · "+N(c.km)+" км ("+N(c.km / KM)+" миль)</small></td><td>"+N(c.total)+" грн<small>"+dec(perKm, 2)+" грн/км</small></td></tr>";
+    $("costTable").innerHTML = rows;
+    $("costNote").innerHTML = "Рахую від купівлі (≈ "+N(c.startMi)+" миль) до останнього точного пробігу — "+N(c.end.mi)+" миль ("+ua(c.endD)+"). "+
+      "<b>Не враховано, бо немає даних:</b> готівкові заправки, автоцивілка, мийка, парковка — додай їх кнопкою нижче, і цифра стане точнішою. "+
+      "Купівля ("+N(usd)+" $"+(uahB ? " + "+N(uahB)+" грн облаштування" : "")+", разом з ремонтом Intertrade) — це ціна самої машини; її можна врахувати через знецінення.";
+    // знецінення
+    $("cRate").value = rate ? String(rate) : "";
+    if (now) $("cValue").value = String(now);
+    var est = (B.note || "").match(/(\d[\d\s]*)\s*\$/);
+    $("cHint").textContent = "Вклав у машину: "+N(usd)+" $"+(uahB ? " + "+N(uahB)+" грн" : "")+". "+(est ? "Для орієнтиру: Intertrade оцінював її від "+est[1].trim()+" $ (10.2025). " : "")+"Глянь схожі Elantra 2018 на auto.ria.";
+    if (dep == null){ $("cDepOut").innerHTML = ""; }
+    else if (dep <= 0){
+      $("cDepOut").innerHTML = '<div class="cfull">За цією ціною машина поки не подешевшала (виходить '+(dep < 0 ? "+"+N(-dep) : "0")+' грн) — знецінення до кілометра не додаю. Повна вартість ≈ <b>'+dec(perKm)+' грн/км</b>.</div>';
+    } else {
+      $("cDepOut").innerHTML = '<div class="cfull">Знецінення ≈ <b>'+N(dep)+' грн</b> ('+N(usd - now)+' $ × '+dec(rate, 2)+(uahB ? ' + '+N(uahB)+' грн облаштування' : '')+') → +'+dec(dep / c.km, 2)+' грн/км.<br>'+
+        'Повна вартість кілометра ≈ <b>'+dec(full)+' грн/км</b> ('+dec(full * KM)+' грн/миля).</div>';
+    }
+    // список інших витрат
+    var X = expRows();
+    $("expSum").textContent = "Інші витрати ("+X.length+")";
+    $("expList").innerHTML = X.length ? '<table class="money">'+X.slice().reverse().map(function(r){
+      return "<tr><td>"+ua(r.d)+(r.e.local ? '<span class="ftag">вручну</span><button type="button" class="fdel" data-xdel="'+esc(r.e.id)+'" aria-label="Видалити витрату">✕</button>' : "")+
+        "<small>"+esc(r.e.what || "")+"</small></td><td>"+N(r.uah)+" грн</td></tr>";
+    }).join("")+"</table>" : '<p class="small muted">Поки нічого. Додай автоцивілку, мийку, парковку — все, що не проходить через СТО.</p>';
+  }
+  function selectText(el){
+    var r = document.createRange(); r.selectNodeContents(el);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    try { document.execCommand("copy"); toast("Скопійовано"); } catch(e){ toast("Виділено — скопіюй вручну"); }
+  }
+  function setupFuelForm(){
+    var pay = "card", type = "fuel";
+    function setType(t){
+      type = t;
+      Array.prototype.forEach.call($("fType").querySelectorAll("button"), function(x){ x.classList.toggle("on", x.dataset.t === t); });
+      Array.prototype.forEach.call($("fForm").querySelectorAll(".f-fuel"), function(el){ el.hidden = t !== "fuel"; });
+      Array.prototype.forEach.call($("fForm").querySelectorAll(".f-other"), function(el){ el.hidden = t === "fuel"; });
+      $("fHint").textContent = t === "fuel" ? "Досить суми або літрів — друге порахую за ціною А-95 з найближчих чеків." : "Те, чого немає в актах СТО: автоцивілка, мийка, парковка, дрібні розхідники.";
+      $("fForm").querySelector("button[type=submit]").textContent = t === "fuel" ? "Зберегти чек" : "Зберегти витрату";
+    }
+    Array.prototype.forEach.call($("fType").querySelectorAll("button"), function(b){ b.onclick = function(){ setType(b.dataset.t); }; });
+    function openForm(t){
+      $("fForm").hidden = false; reset(); setType(t);
+      $("fForm").scrollIntoView({behavior: "smooth", block: "center"});
+      setTimeout(function(){ (t === "fuel" ? $("fUah") : $("fWhat")).focus(); }, 300);
+    }
+    $("cAddExp").onclick = function(){ openForm("other"); };
+    $("expList").addEventListener("click", function(e){
+      var b = e.target.closest && e.target.closest("[data-xdel]");
+      if (!b) return;
+      e.preventDefault();
+      if (!confirm("Видалити цю витрату з цього пристрою?")) return;
+      var id = b.getAttribute("data-xdel");
+      store.set("elantra.exp", localExp().filter(function(x){ return x.id !== id; }));
+      renderFuel(); toast("Витрату видалено");
+    });
+    function saveVal(){
+      store.set("elantra.val", {value: Number(String($("cValue").value).replace(",", ".")) || 0, rate: Number(String($("cRate").value).replace(",", ".")) || 0});
+      renderCost();
+    }
+    $("cValue").addEventListener("change", saveVal);
+    $("cRate").addEventListener("change", saveVal);
+    function payBtns(){ return $("fPay").querySelectorAll("button"); }
+    function setPay(v){ pay = v; Array.prototype.forEach.call(payBtns(), function(x){ x.classList.toggle("on", x.dataset.pay === v); }); }
+    Array.prototype.forEach.call(payBtns(), function(b){ b.onclick = function(){ setPay(b.dataset.pay); }; });
+    function reset(){ $("fDate").value = iso(TODAY); $("fUah").value = ""; $("fL").value = ""; $("fMi").value = ""; $("fWhat").value = ""; setPay("card"); }
+    $("fAddBtn").onclick = function(){
+      if ($("fForm").hidden) openForm("fuel"); else $("fForm").hidden = true;
+    };
+    $("fCancel").onclick = function(){ $("fForm").hidden = true; };
+    function num(id){ return Number(String($(id).value).replace(",", ".")) || 0; }
+    // пробіг з чека — це точний показ одометра: оновлює поточний, якщо він новіший
+    function updOdo(mi, date){
+      if (!mi) return false;
+      var dm = dataMax(), loc = store.get("elantra.odo", null);
+      if (mi < dm.mi || (loc && loc.mi >= mi)) return false;
+      if (mi > dm.mi + 60000 && !confirm("Пробіг на "+N(mi - dm.mi)+" миль більший за останній. Точно милі, а не км?")) return false;
+      store.set("elantra.odo", {mi: mi, date: date});
+      render(); $("rMi").value = mi; updateMsg();
+      return true;
+    }
+    $("fForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var date = $("fDate").value, uah = num("fUah"), l = num("fL"), mi = Math.round(num("fMi")), net = $("fNet").value.trim();
+      if (!date){ toast("Вкажи дату"); return; }
+      if (pd(date) > TODAY){ toast("Дата ще не настала — перевір"); return; }
+      if (type === "other"){
+        var what = $("fWhat").value.trim();
+        if (!uah){ toast("Введи суму"); return; }
+        if (!what){ toast("Напиши, що це за витрата"); return; }
+        var X = localExp(), xe = {id: String(Date.now()), date: date, uah: Math.round(uah * 100) / 100, what: what};
+        if (mi) xe.mi = mi;
+        X.push(xe); store.set("elantra.exp", X);
+        var odoX = updOdo(mi, date);
+        $("fForm").hidden = true; renderFuel();
+        toast("Витрату додано"+(odoX ? " · пробіг оновлено" : ""));
+        return;
+      }
+      if (!uah && !l){ toast("Введи суму або літри"); return; }
+      if (l > 80){ toast("Більше 80 л? Бак ≈ 50 л — перевір"); return; }
+      if (uah && l && (uah / l < 20 || uah / l > 200)){ toast("Дивна ціна за літр — перевір суму і літри"); return; }
+      var x = {id: String(Date.now()), date: date, pay: pay};
+      if (net) x.net = net;
+      if (uah) x.uah = Math.round(uah * 100) / 100;
+      if (l) x.l = Math.round(l * 100) / 100;
+      if (mi) x.mi = mi;
+      var L = localFuel(); L.push(x); store.set("elantra.fuel", L);
+      var odoUp = updOdo(mi, date);
+      $("fForm").hidden = true;
+      renderFuel();
+      toast("Чек додано"+(odoUp ? " · пробіг оновлено" : ""));
+    });
+    $("fuelList").addEventListener("click", function(e){
+      var b = e.target.closest && e.target.closest("[data-del]");
+      if (!b) return;
+      e.preventDefault();
+      if (!confirm("Видалити цей чек з цього пристрою?")) return;
+      var id = b.getAttribute("data-del");
+      store.set("elantra.fuel", localFuel().filter(function(x){ return x.id !== id; }));
+      renderFuel(); toast("Чек видалено");
+    });
+    $("fCopy").onclick = function(){
+      var t = $("fPendMsg").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){ toast("Скопійовано — встав у чат з Claude"); }, function(){ selectText($("fPendMsg")); });
+      } else selectText($("fPendMsg"));
+    };
+    if (navigator.share){
+      $("fShare").hidden = false;
+      $("fShare").onclick = function(){ navigator.share({text: $("fPendMsg").textContent}).catch(function(){}); };
+    }
   }
 
   /* ---------- report composer ---------- */
@@ -1024,7 +1317,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     $("odoInput").value = "";
     $("odoHint").textContent = "Введи пробіг з одометра (милі) — ресурс перерахується одразу.";
     $("odoInput").blur();
-    render();
+    render(); renderFuel();
     $("rMi").value = v; updateMsg();
     toast("Перераховано для "+N(v)+" миль");
   });
@@ -1032,7 +1325,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     var v = Number(this.value);
     $("odoHint").textContent = v ? "= "+N(v * KM)+" км" : "Введи пробіг з одометра (милі) — ресурс перерахується одразу.";
   });
-  Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button[data-regime]"), function(b){
     b.onclick = function(){ regime = b.dataset.regime; store.set("elantra.regime", regime); render(); };
   });
 
@@ -1047,6 +1340,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   renderPending();
   renderMoney();
   renderFuel();
+  setupFuelForm();
   buildReport();
 })();
 </script>
