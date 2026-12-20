@@ -141,6 +141,17 @@ table.spec td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
 table.spec td:first-child{color:var(--muted);width:38%;padding-right:10px}
 table.spec tr:first-child td{border-top:0}
 .issues li{margin:6px 0}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.kpi div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted);font-size:12px}
+details.fold{border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px}
+details.fold>summary{cursor:pointer;font-weight:650}
+table.money{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+table.money td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+table.money td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:10px}
+table.money tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+table.money small{display:block;color:var(--muted);font-size:12px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 40px}
 .toast{visibility:hidden;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;transition:transform .25s;z-index:9}
 .toast.show{visibility:visible;transform:translateX(-50%) translateY(0)}
@@ -215,9 +226,21 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     </div>
   </section>
 
+  <section class="card" id="pendingCard" hidden>
+    <h2>Чекає уточнення</h2>
+    <ul class="issues" id="pendingList"></ul>
+  </section>
+
   <section class="card" id="history">
     <h2>Журнал робіт</h2>
     <ul class="log" id="logList"></ul>
+  </section>
+
+  <section class="card" id="money" hidden>
+    <h2>Витрати на авто</h2>
+    <div class="kpi" id="moneyKpi"></div>
+    <details class="fold"><summary>Купівля і пригін</summary><div id="moneyBuy"></div></details>
+    <details class="fold"><summary>Обслуговування і ремонт</summary><div id="moneyService"></div></details>
   </section>
 
   <section class="card" id="ref">
@@ -276,7 +299,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   /* ---------- odometer ---------- */
   function odoPoints(){
     var pts = D.odometer.map(function(o){ return {mi:o.mi, date:o.date, src:"data"}; });
-    D.log.forEach(function(e){ if (e.mi && e.date) pts.push({mi:e.mi, date:e.date, src:"log"}); });
+    D.log.forEach(function(e){ if (e.mi && e.date && !e.approx) pts.push({mi:e.mi, date:e.date, src:"log"}); });
     var loc = store.get("elantra.odo", null);
     if (loc && loc.mi) pts.push({mi:loc.mi, date:loc.date, src:"local"});
     return pts;
@@ -302,8 +325,14 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   function lastFor(id){
     var best = null;
     D.log.forEach(function(e){
+      if ((e.noReset || []).indexOf(id) >= 0) return; // часткова робота — ресурс не обнуляє
       if ((e.items || []).indexOf(id) >= 0 && (!best || e.mi > best.mi || (e.mi === best.mi && e.date > best.date))) best = e;
     });
+    return best;
+  }
+  function noteFor(id){
+    var best = null;
+    D.log.forEach(function(e){ if (e.partial && e.partial[id] && (!best || e.mi > best.mi)) best = e; });
     return best;
   }
 
@@ -426,8 +455,21 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   }
   function originText(r){
     if (!r.origin) return "Історія невідома";
-    if (r.origin.kind === "log") return "Остання: "+ua(r.origin.date)+" · "+N(r.origin.mi)+" миль";
+    if (r.origin.kind === "log"){
+      var e = r.origin.entry, a = e.approx ? "≈ " : "";
+      return "Остання: "+a+ua(r.origin.date)+" · "+a+N(r.origin.mi)+" миль";
+    }
     return "Історія невідома — рахую від заводу";
+  }
+  function partialNote(r){
+    var e = noteFor(r.it.id);
+    if (!e) return "";
+    var reset = (e.noReset || []).indexOf(r.it.id) < 0;
+    return reset ? e.partial[r.it.id] : ua(pd(e.date))+": "+e.partial[r.it.id]+" (ресурс не обнулено)";
+  }
+  function entryWhen(e){
+    var a = e.approx ? "≈ " : "";
+    return a+ua(pd(e.date))+" · "+a+N(e.mi)+" миль"+(e.km ? " ("+N(e.km)+" км за документом)" : " ("+N(e.mi*KM)+" км)");
   }
   var sourceName = {manual:"Мануал Hyundai (США)", typical:"Типовий ресурс (орієнтир)", rec:"Рекомендація (заводського інтервалу немає)"};
 
@@ -539,6 +581,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     if (r.dueDate) meta += " · ≈ до "+uaMonth(r.dueDate);
     if (r.winFrom && r.status !== "overdue") meta += " · заміна ≈ "+uaMonth(r.winFrom)+"–"+uaMonth(r.winTo);
     var flag = r.assumed ? '<span class="flag">від заводу?</span>' : "";
+    var pn = partialNote(r);
+    if (pn) meta += " · ⚠ "+pn;
 
     var regRows = "";
     if (it.interval){
@@ -552,7 +596,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
 
     var hist = D.log.filter(function(e){ return (e.items || []).indexOf(it.id) >= 0; })
       .sort(function(a, b){ return b.mi - a.mi; })
-      .map(function(e){ return "<li>"+ua(pd(e.date))+" · "+N(e.mi)+" миль"+(e.details ? " — "+esc(e.details) : "")+"</li>"; }).join("");
+      .map(function(e){
+        var p = e.partial && e.partial[it.id] ? ' <i>('+esc(e.partial[it.id])+')</i>' : "";
+        return "<li>"+entryWhen(e)+" — <b>"+esc(e.title || "")+"</b>"+p+(e.where ? ' <span class="muted">· '+esc(e.where)+'</span>' : "")+"</li>";
+      }).join("");
 
     var body = '<dl>'+regRows+'</dl>';
     if (it.sourceNote) body += '<p class="small muted">'+esc(it.sourceNote)+'</p>';
@@ -585,13 +632,44 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     }
     $("logList").innerHTML = L.map(function(e){
       var names = (e.items || []).map(function(id){ return itemById[id] ? itemById[id].name : id; });
-      return '<li><div class="when">'+ua(pd(e.date))+' · '+N(e.mi)+' миль ('+N(e.mi*KM)+' км)</div>'+
+      var partial = e.partial ? Object.keys(e.partial).map(function(id){ return "⚠ "+(itemById[id] ? itemById[id].name : id)+": "+e.partial[id]; }) : [];
+      return '<li><div class="when">'+entryWhen(e)+(e.approx ? ' · <span class="flag">оцінка</span>' : '')+'</div>'+
         '<div class="t">'+esc(e.title || names.join(", "))+'</div>'+
         (e.title && names.length ? '<div class="small">'+esc(names.join(" · "))+'</div>' : '')+
+        partial.map(function(p){ return '<div class="small" style="color:var(--amber)">'+esc(p)+'</div>'; }).join("")+
         (e.details ? '<div class="small muted">'+esc(e.details)+'</div>' : '')+
-        ((e.cost || e.where) ? '<div class="small muted">'+esc([e.cost, e.where].filter(Boolean).join(" · "))+'</div>' : '')+
+        ((e.cost || e.where || e.doc) ? '<div class="small muted">'+esc([e.cost, e.where, e.doc].filter(Boolean).join(" · "))+'</div>' : '')+
         '</li>';
     }).join("");
+  }
+
+  /* ---------- pending + money ---------- */
+  function renderPending(){
+    var P = D.pending || [];
+    $("pendingCard").hidden = !P.length;
+    $("pendingList").innerHTML = P.map(function(p){ return "<li>"+esc(p)+"</li>"; }).join("");
+  }
+  function renderMoney(){
+    var B = D.purchase, svc = D.log.filter(function(e){ return e.costUah; });
+    if (!B && !svc.length) return;
+    $("money").hidden = false;
+    var usd = 0, uah = 0, rows = "";
+    if (B){
+      (B.usd || []).forEach(function(r){ usd += r[1]; rows += "<tr><td>"+esc(r[0])+(r[2] ? "<small>"+esc(r[2])+"</small>" : "")+"</td><td>"+N(r[1])+" $</td></tr>"; });
+      (B.uah || []).forEach(function(r){ uah += r[1]; rows += "<tr><td>"+esc(r[0])+"</td><td>"+N(r[1])+" грн</td></tr>"; });
+      rows += '<tr class="tot"><td>Разом</td><td>'+N(usd)+" $"+(uah ? "<br>+ "+N(uah)+" грн" : "")+"</td></tr>";
+      $("moneyBuy").innerHTML = '<p class="small muted">VIN '+esc(B.vin)+(B.lot ? " · лот "+esc(B.lot) : "")+(B.via ? " · "+esc(B.via) : "")+'</p><table class="money">'+rows+"</table>";
+    }
+    var svcSum = 0, byYear = {};
+    svc.forEach(function(e){ svcSum += e.costUah; var y = e.date.slice(0,4); byYear[y] = (byYear[y] || 0) + e.costUah; });
+    var srows = svc.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).map(function(e){
+      return "<tr><td>"+esc(e.title)+"<small>"+(e.approx ? "≈ " : "")+ua(pd(e.date))+"</small></td><td>"+N(e.costUah)+" грн</td></tr>";
+    }).join("");
+    Object.keys(byYear).sort().forEach(function(y){ srows += '<tr class="tot"><td>За '+y+' рік</td><td>'+N(byYear[y])+" грн</td></tr>"; });
+    srows += '<tr class="tot"><td>Усього</td><td>'+N(svcSum)+" грн</td></tr>";
+    $("moneyService").innerHTML = '<table class="money">'+srows+'</table><p class="small muted">Ремонт перед видачею (Intertrade) врахований у купівлі, щоб не рахувати двічі.</p>';
+    $("moneyKpi").innerHTML = (B ? '<div><b>'+N(usd)+' $</b><small>купівля і пригін'+(uah ? ' + '+N(uah)+' грн' : '')+'</small></div>' : '')+
+      '<div><b>'+N(svcSum)+' грн</b><small>обслуговування ('+svc.length+' зап.)</small></div>';
   }
 
   /* ---------- report composer ---------- */
@@ -683,6 +761,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
 
   renderStatic();
   render();
+  renderPending();
+  renderMoney();
   buildReport();
 })();
 </script>
