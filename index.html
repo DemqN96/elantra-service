@@ -698,7 +698,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
       (B.usd || []).forEach(function(r){ usd += r[1]; rows += "<tr><td>"+esc(r[0])+(r[2] ? "<small>"+esc(r[2])+"</small>" : "")+"</td><td>"+N(r[1])+" $</td></tr>"; });
       (B.uah || []).forEach(function(r){ uah += r[1]; rows += "<tr><td>"+esc(r[0])+"</td><td>"+N(r[1])+" грн</td></tr>"; });
       rows += '<tr class="tot"><td>Разом</td><td>'+N(usd)+" $"+(uah ? "<br>+ "+N(uah)+" грн" : "")+"</td></tr>";
-      $("moneyBuy").innerHTML = '<p class="small muted">VIN '+esc(B.vin)+(B.lot ? " · лот "+esc(B.lot) : "")+(B.via ? " · "+esc(B.via) : "")+'</p><table class="money">'+rows+"</table>";
+      var tl = (B.timeline || []).map(function(t){ return "<tr><td>"+esc(t[1])+"</td><td>"+esc(t[0])+"</td></tr>"; }).join("");
+      $("moneyBuy").innerHTML = '<p class="small muted">VIN '+esc(B.vin)+(B.lot ? " · лот "+esc(B.lot) : "")+(B.via ? " · "+esc(B.via) : "")+'</p><table class="money">'+rows+"</table>"+
+        (tl ? '<p style="margin:14px 0 0"><b>Хронологія купівлі</b></p><table class="money">'+tl+"</table>" : "")+
+        (B.note ? '<p class="small muted">'+esc(B.note)+"</p>" : "");
     }
     var svcSum = 0, byYear = {};
     svc.forEach(function(e){ svcSum += e.costUah; var y = e.date.slice(0,4); byYear[y] = (byYear[y] || 0) + e.costUah; });
