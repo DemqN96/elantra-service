@@ -267,7 +267,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
 <footer id="foot"></footer>
 <div class="toast" id="toast"></div>
 
-<script src="data.js"></script>
+<!-- data.js завжди свіжий (без кешу браузера), щоб оновлення журналу видно одразу -->
+<script>document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 (function(){
   "use strict";
