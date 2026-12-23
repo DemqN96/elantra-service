@@ -525,36 +525,31 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     }
     return treadAdj(r, it);
   }
-  // Шини: стан за заміром протектора важливіший за вік; вік рахую від найстарішого DOT
+  // Шини: стан — тільки за віком від дати виготовлення (DOT). Hyundai: міняти через 6 років незалежно від протектора.
   var RANK = {unknown: -1, na: -1, ok: 0, soon: 1, check: 2, overdue: 3};
-  var NEW_TREAD = 8; // ≈ мм у нової легкової шини — лише для смужки прогресу
   function treadAdj(r, it){
+    if (!it.ages || !it.ages.length) return r;
+    var lo = (it.life && it.life.mo) ? it.life.mo[0] : 60, hi = (it.life && it.life.mo) ? it.life.mo[1] : 72;
+    var A = it.ages.map(function(a){
+      var age = months(pd(a.made), TODAY);
+      return {a: a, age: age, by: addMonths(pd(a.made), hi), st: age >= hi ? "overdue" : age >= lo ? "soon" : "ok"};
+    });
+    var s = "ok", oldest = A[0];
+    A.forEach(function(x){ if (RANK[x.st] > RANK[s]) s = x.st; if (x.age > oldest.age) oldest = x; });
     var T = it.tread && it.tread.length ? it.tread[it.tread.length-1] : null;
-    if (!T) return r;
-    var mn = Math.min.apply(null, T.mm), mx = Math.max.apply(null, T.mm), lim = it.treadMin || 1.6;
-    var st = mn < lim ? "overdue" : mn < lim + 1.5 ? "soon" : "ok";
-    var age = it.made ? months(pd(it.made), TODAY) : null, ast = null;
-    if (age != null && it.life && it.life.mo) ast = age >= it.life.mo[1] ? "overdue" : age >= it.life.mo[0] ? "check" : "ok";
-    var s = st;
-    if (ast && RANK[ast] > RANK[s]) s = ast;
-    r.tread = {T: T, date: pd(T.date), min: mn, max: mx, lim: lim, age: age, ageSt: ast,
-      onCar: it.onCar ? pd(it.onCar) : null, stored: it.stored ? pd(it.stored) : null, storeMo: it.storeMo};
+    r.tires = {A: A, hi: hi, T: T, stored: it.stored ? pd(it.stored) : null, storeMo: it.storeMo};
     r.status = s; r.assumed = false; r.beyond = false;
-    var nw = it.treadNew || NEW_TREAD;
-    r.tread.nw = it.treadNew || null;
-    r.frac = Math.max(0.05, Math.min(1, (nw - mn) / (nw - lim)));
+    r.frac = Math.max(0.03, Math.min(1, oldest.age / hi));
     r.winFrom = r.winTo = null;
+    r.dueDate = s === "overdue" ? null : oldest.by;
     return r;
   }
-  function treadText(r){
-    var t = r.tread, winter = r.it.id === "tires_winter";
-    var p = ["Протектор "+ua(t.date)+": "+dec(t.min)+(t.max !== t.min ? "–"+dec(t.max) : "")+" мм"+
-      (t.min < t.lim ? " — менше "+dec(t.lim, 0)+" мм, з якими радять міняти"+(winter ? " зимову гуму" : "")+", час купувати новий комплект"
-                     : " — до межі "+dec(t.lim, 0)+" мм лишилось ≈ "+dec(t.min - t.lim)+" мм")];
-    if (t.nw){ var avgT = t.T.mm.reduce(function(a, b){ return a + b; }, 0) / t.T.mm.length; p.push("з нових ≈ "+dec(t.nw)+" мм стерлось ≈ "+dec(t.nw - avgT)+" мм"); }
-    if (t.onCar && t.onCar >= t.date) p.push("на машині з "+ua(t.onCar)+" — зараз протектор, мабуть, ще менший");
-    if (t.age != null) p.push("найстаршій шині ≈ "+dec(t.age / 12)+" р."+(t.ageSt === "check" ? " (після 5–6 років гума дубіє)" : t.ageSt === "overdue" ? " — за віком пора міняти" : ""));
-    return p.join(" · ");
+  function tiresText(r){
+    var multi = r.tires.A.length > 1;
+    return r.tires.A.map(function(x){
+      return (multi ? x.a.what.replace(/ × \d+$/, "")+": " : "")+"виготовлені "+uaMonth(pd(x.a.made))+" (≈ "+dec(x.age / 12)+" р.) — "+
+        (x.st === "overdue" ? "за віком пора міняти" : "міняти за віком ≈ "+uaMonth(x.by));
+    }).join(" · ");
   }
 
   /* ---------- texts ---------- */
@@ -579,7 +574,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   }
   function remText(r){
     var it = r.it;
-    if (r.tread) return treadText(r);
+    if (r.tires) return tiresText(r);
     if (r.status === "na") return "За звичайних умов Hyundai не вимагає. У важких — "+ivText(it.interval.severe)+".";
     if (r.status === "unknown"){
       return r.type === "interval"
@@ -617,7 +612,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
   function pillText(r){
     var a = r.it.action;
     switch (r.status){
-      case "overdue": if (r.tread) return "Міняти"; return r.type === "life" ? (a === "inspect" ? "Пора перевірити" : "Ресурс вичерпано") : (a === "inspect" ? "Пора перевірити" : "Прострочено");
+      case "overdue": if (r.tires) return "Міняти (вік)"; return r.type === "life" ? (a === "inspect" ? "Пора перевірити" : "Ресурс вичерпано") : (a === "inspect" ? "Пора перевірити" : "Прострочено");
       case "check": return "Перевір стан";
       case "soon": return "Скоро";
       case "ok": return "OK";
@@ -758,9 +753,9 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     if (r.winFrom && r.status !== "overdue") meta += " · заміна ≈ "+uaMonth(r.winFrom)+"–"+uaMonth(r.winTo);
     var flag = r.assumed ? '<span class="flag">від заводу?</span>' : "";
     var pn = partialNote(r);
-    if (pn && !r.tread) meta += " · ⚠ "+pn;
-    if (r.tread && r.tread.stored){
-      meta += " · на зберіганні з "+ua(r.tread.stored)+(r.tread.storeMo ? " — забрати або продовжити до ≈ "+ua(addMonths(r.tread.stored, r.tread.storeMo)) : "");
+    if (pn && !r.tires) meta += " · ⚠ "+pn;
+    if (r.tires && r.tires.stored){
+      meta += " · на зберіганні з "+ua(r.tires.stored)+(r.tires.storeMo ? " — забрати або продовжити до ≈ "+ua(addMonths(r.tires.stored, r.tires.storeMo)) : "");
     }
 
     var regRows = "";
@@ -771,11 +766,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     } else {
       regRows += "<dt>Типовий ресурс</dt><dd>"+lifeText(it.life)+"</dd>";
     }
-    if (r.tread){
-      regRows += "<dt>Протектор</dt><dd>"+r.tread.T.mm.map(function(x){ return dec(x); }).join(" / ")+" мм ("+ua(r.tread.date)+")</dd>";
-      if (r.tread.nw) regRows += "<dt>У нової шини</dt><dd>≈ "+dec(r.tread.nw)+" мм</dd>";
-      regRows += "<dt>Міняти при</dt><dd>"+dec(r.tread.lim, 0)+" мм"+(it.id === "tires_winter" ? " (порада для зими; за ПДР мінімум 1,6 мм)" : " (порада; за ПДР мінімум 1,6 мм)")+"</dd>";
-      if (r.tread.T.tires) regRows += "<dt>Шини</dt><dd>"+esc(r.tread.T.tires)+"</dd>";
+    if (r.tires){
+      r.tires.A.forEach(function(x){
+        regRows += "<dt>"+esc(x.a.what)+"</dt><dd>DOT "+esc(x.a.dot)+" · виготовлені "+uaMonth(pd(x.a.made))+" · міняти ≈ "+uaMonth(x.by)+"</dd>";
+      });
+      if (r.tires.T) regRows += "<dt>Протектор</dt><dd>"+r.tires.T.mm.map(function(x){ return dec(x); }).join(" / ")+" мм (замір шиномонтажу "+ua(pd(r.tires.T.date))+", для довідки)</dd>";
     }
     regRows += "<dt>Джерело</dt><dd>"+(sourceName[it.source] || "—")+"</dd>";
 
