@@ -540,7 +540,9 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     r.tread = {T: T, date: pd(T.date), min: mn, max: mx, lim: lim, age: age, ageSt: ast,
       onCar: it.onCar ? pd(it.onCar) : null, stored: it.stored ? pd(it.stored) : null, storeMo: it.storeMo};
     r.status = s; r.assumed = false; r.beyond = false;
-    r.frac = Math.max(0.05, Math.min(1, (NEW_TREAD - mn) / (NEW_TREAD - lim)));
+    var nw = it.treadNew || NEW_TREAD;
+    r.tread.nw = it.treadNew || null;
+    r.frac = Math.max(0.05, Math.min(1, (nw - mn) / (nw - lim)));
     r.winFrom = r.winTo = null;
     return r;
   }
@@ -549,6 +551,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     var p = ["Протектор "+ua(t.date)+": "+dec(t.min)+(t.max !== t.min ? "–"+dec(t.max) : "")+" мм"+
       (t.min < t.lim ? " — менше "+dec(t.lim, 0)+" мм, з якими радять міняти"+(winter ? " зимову гуму" : "")+", час купувати новий комплект"
                      : " — до межі "+dec(t.lim, 0)+" мм лишилось ≈ "+dec(t.min - t.lim)+" мм")];
+    if (t.nw){ var avgT = t.T.mm.reduce(function(a, b){ return a + b; }, 0) / t.T.mm.length; p.push("з нових ≈ "+dec(t.nw)+" мм стерлось ≈ "+dec(t.nw - avgT)+" мм"); }
     if (t.onCar && t.onCar >= t.date) p.push("на машині з "+ua(t.onCar)+" — зараз протектор, мабуть, ще менший");
     if (t.age != null) p.push("найстаршій шині ≈ "+dec(t.age / 12)+" р."+(t.ageSt === "check" ? " (після 5–6 років гума дубіє)" : t.ageSt === "overdue" ? " — за віком пора міняти" : ""));
     return p.join(" · ");
@@ -770,6 +773,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 14px 4
     }
     if (r.tread){
       regRows += "<dt>Протектор</dt><dd>"+r.tread.T.mm.map(function(x){ return dec(x); }).join(" / ")+" мм ("+ua(r.tread.date)+")</dd>";
+      if (r.tread.nw) regRows += "<dt>У нової шини</dt><dd>≈ "+dec(r.tread.nw)+" мм</dd>";
       regRows += "<dt>Міняти при</dt><dd>"+dec(r.tread.lim, 0)+" мм"+(it.id === "tires_winter" ? " (порада для зими; за ПДР мінімум 1,6 мм)" : " (порада; за ПДР мінімум 1,6 мм)")+"</dd>";
       if (r.tread.T.tires) regRows += "<dt>Шини</dt><dd>"+esc(r.tread.T.tires)+"</dd>";
     }
